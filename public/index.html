@@ -1387,6 +1387,7 @@
 
     let state = loadState();
     function saveState() {
+      if (window.__READ_ONLY_VIEW__) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
@@ -2969,20 +2970,18 @@
       switchTab(currentTab);
     }
 
-    // Boot (with clean ?mode=view read-only support)
+    // Read-Only View Mode (?mode=view)
     function applyReadOnlyMode() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('mode') !== 'view') return;
 
-      document.body.classList.add('read-only-mode');
-
-      // Block localStorage mutations in read-only view mode (while keeping search & tab navigation working)
       window.__READ_ONLY_VIEW__ = true;
+      document.body.classList.add('read-only-mode');
 
       if (!document.getElementById('readOnlyBadge')) {
         const badge = document.createElement('div');
         badge.id = 'readOnlyBadge';
-        badge.textContent = '🔒 보기 전용 모드';
+        badge.textContent = '🔒 보기 전용 모드 (닉네임 조회 가능)';
         badge.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:60;padding:6px 12px;border-radius:999px;background:#111827;border:1px solid #374151;color:#FDE68A;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.45);';
         document.body.appendChild(badge);
       }
@@ -3002,6 +3001,8 @@
           body.read-only-mode button[onclick*="resetBossChecks"],
           body.read-only-mode button[onclick*="resetWeeklyBossApplied"],
           body.read-only-mode button[onclick*="addBossMesoToResources"],
+          body.read-only-mode button[onclick*="bumpExpPct"],
+          body.read-only-mode button[onclick*="levelUpManual"],
           body.read-only-mode form[onsubmit*="addTask"],
           body.read-only-mode label:has(input[type="file"]) {
             display: none !important;
@@ -3010,20 +3011,13 @@
         document.head.appendChild(style);
       }
 
-      // Disable editing controls while preserving #topNickInput and #topSearchBtn
       document.querySelectorAll('input, textarea, select').forEach((el) => {
-        if (el.id === 'topNickInput') return;
+        if (el.id === 'topNickInput' || el.id === 'fragPriceManInput' || el.id === 'chkOriginFree') return;
         el.disabled = true;
-        el.classList.add('opacity-85');
       });
     }
 
-    const _origSaveState = saveState;
-    saveState = function() {
-      if (window.__READ_ONLY_VIEW__) return;
-      _origSaveState();
-    };
-
+    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.hash === '#challenger') state.track = 'challenger';
       else if (window.location.hash === '#gm') state.track = 'gm';
