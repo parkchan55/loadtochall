@@ -1,0 +1,26 @@
+name: Sync public/index.html to share-view
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/index.html'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync main to share-view
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B share-view origin/main
+          git push -f origin share-view
