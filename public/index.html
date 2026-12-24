@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>챌섭 S5 로드 투 그마 & 챌린저 트래커</title>
+  <meta name="description" content="메이플스토리 챌린저스 월드 시즌 5 지명님 공략 기반 숙제·닉네임 실시간 조회·경험치·보스 결정석·제네시스 해방·장비 로드맵·명장작 통합 트래커" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="챌섭 S5 로드 투 그마 & 챌린저 트래커" />
+  <meta property="og:description" content="닉네임만 검색하면 레벨·경험치·심볼·장비 실시간 조회! 지명님 그마/챌린저 가이드 통합 대시보드" />
+  <meta name="theme-color" content="#0B0F19" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'] },
+          colors: {
+            base: '#0B0F19',
+            card: '#111827',
+            card2: '#151E30',
+            line: '#1F2937'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.35);
+      --accent-2: #06B6D4;
+    }
+    body.theme-challenger {
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-border: rgba(245, 158, 11, 0.38);
+      --accent-2: #A855F7;
+    }
+    body {
+      background: #0B0F19;
+      color: #E5E7EB;
+      font-family: 'Pretendard', sans-serif;
+    }
+    .accent-bg { background: var(--accent); color: #061018; }
+    .accent-soft { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-bar { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061018;
+      font-weight: 700;
+      box-shadow: 0 4px 18px var(--accent-soft);
+    }
+    .glass-card {
+      background: #111827;
+      border: 1px solid #1F2937;
+      border-radius: 14px;
+    }
+    .input-dark {
+      background: #0B0F19;
+      border: 1px solid #263143;
+      color: #F3F4F6;
+      border-radius: 8px;
+      padding: 6px 10px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .input-dark:focus { border-color: var(--accent); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0B0F19; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+    .toast-enter { animation: fadeUp .2s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#0B0F19]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Left: Brand + Track Switcher -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2">
+          <div id="brandBadge" class="w-9 h-9 rounded-xl accent-bg font-black text-sm flex items-center justify-center shadow">GM</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-white text-sm sm:text-base tracking-tight">챌섭 S5 트래커</span>
+              <span id="serverStatusPill" class="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700">API 확인중</span>
+            </div>
+            <p class="text-[11px] text-gray-400">v.1.2.422 · 2026 겨울 시즌 · 지명 가이드 기준</p>
+          </div>
+        </div>
+
+        <div class="flex items-center bg-gray-900 border border-gray-800 rounded-xl p-1 ml-1">
+          <button id="btnTrackGM" onclick="switchTrack('gm')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">🏆 그랜드마스터</button>
+          <button id="btnTrackCH" onclick="switchTrack('challenger')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">👑 챌린저</button>
+        </div>
+      </div>
+
+      <!-- Center/Right: Nickname Quick Search + Utility Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <form onsubmit="event.preventDefault(); searchNickname(document.getElementById('topNickInput').value);" class="flex items-center bg-gray-900 border border-gray-700/80 focus-within:border-emerald-400 rounded-xl p-1 pl-2.5 gap-1.5">
+          <input id="topNickInput" type="text" placeholder="캐릭터 닉네임 검색..." class="bg-transparent text-xs sm:text-sm text-white placeholder-gray-500 outline-none w-32 sm:w-44" />
+          <button id="topSearchBtn" type="submit" class="px-2.5 py-1.5 rounded-lg accent-bg text-xs font-bold hover:opacity-90 transition whitespace-nowrap">🔍 조회</button>
+        </form>
+
+        <button onclick="openModal('apiModal')" class="px-2.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs font-semibold text-cyan-300 transition flex items-center gap-1" title="넥슨 API 설정">
+          🔌 <span class="hidden sm:inline">API</span>
+        </button>
+        <button onclick="openModal('updateModal')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-90 text-xs font-bold text-white transition flex items-center gap-1">
+          ⚡ 3주차+
+        </button>
+        <button onclick="shareCurrentLink()" class="px-2.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs font-semibold text-gray-200 transition">🔗 공유</button>
+        <button onclick="exportBackup()" class="p-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs" title="JSON 백업 다운로드">💾</button>
+        <label class="p-2 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-xs cursor-pointer" title="JSON 복원">
+          📂<input type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+    <!-- TRACK GOAL & COLLAPSE BAR -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="trackGoalLabel" class="font-semibold text-gray-300">🏆 그랜드마스터 (목표 Lv.285 · 환산 5.17만 · 하드 힐데)</span>
+        <span id="tierBadge" class="px-2.5 py-0.5 rounded-full bg-gray-800 border border-gray-700 text-gray-200 font-bold">실버 (13,300점)</span>
+        <button onclick="switchTab('liberation')" id="libSummaryChip" class="px-2.5 py-0.5 rounded-full bg-purple-950/60 border border-purple-700/60 text-purple-300 font-bold hover:bg-purple-900/60 transition">⚔️ 어둠의 흔적 270 / 6,500 →</button>
+      </div>
+      <button onclick="toggleHeroBar()" id="heroToggleBtn" class="text-gray-400 hover:text-white font-medium">▲ 접기</button>
+    </div>
+
+    <!-- HERO: CHARACTER PROFILE + RESOURCES -->
+    <section id="heroBar" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <!-- Character Status Card -->
+      <div class="lg:col-span-7 glass-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <!-- Character Avatar from Nexon API -->
+            <div id="charAvatarWrap" class="w-14 h-14 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-center overflow-hidden shrink-0">
+              <span class="text-2xl">🍁</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="charNameInput" type="text" class="bg-transparent font-extrabold text-lg text-white outline-none border-b border-transparent focus:border-emerald-400 w-28 sm:w-36" onchange="updateProfileField('name', this.value)" />
+                <span id="charWorldBadge" class="text-[11px] px-2 py-0.5 rounded bg-gray-800 text-cyan-300 border border-gray-700 hidden">챌린저스</span>
+                <input id="charJobInput" type="text" class="bg-gray-900/90 border border-gray-800 rounded-md px-2 py-0.5 text-xs text-gray-300 w-24 outline-none focus:border-emerald-400" onchange="updateProfileField('job', this.value)" />
+                <button onclick="refreshCurrentCharacter()" id="btnRefreshChar" class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700 transition" title="넥슨 API에서 최신 정보 다시 불러오기">🔄 갱신</button>
+              </div>
+              <div class="flex items-center gap-2 mt-1 text-[11px] text-gray-400 flex-wrap">
+                <span id="charGuildText" class="hidden"></span>
+                <span id="charPowerText" class="text-amber-300 font-semibold hidden"></span>
+                <span id="charSyncTime" class="text-gray-500">닉네임 조회 시 자동 동기화</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level & EXP % Inputs -->
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1">
+              <span class="text-xs text-gray-400 font-semibold">Lv.</span>
+              <input id="charLevelInput" type="number" min="200" max="350" class="input-dark w-16 text-center font-bold accent-text text-sm" onchange="onLevelChange(this.value)" />
+            </div>
+            <div class="flex items-center gap-1">
+              <input id="charExpPctInput" type="number" step="0.001" min="0" max="99.999" class="input-dark w-24 text-right font-bold accent-text text-sm" onchange="onPctChange(this.value)" />
+              <span class="text-xs text-gray-400">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actual EXP Input & Bar -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-gray-400 font-medium">실제 EXP</span>
+            <input id="charActualExpInput" type="text" class="input-dark flex-1 min-w-[170px] font-mono font-bold text-white text-xs sm:text-sm" placeholder="예: 1,698,550,366,534 또는 1조 6985억" onchange="onActualExpChange(this.value)" />
+            <span id="reqExpLabel" class="text-gray-400 font-mono whitespace-nowrap">/ 12조 5,148억</span>
+          </div>
+          <div class="w-full h-2.5 bg-gray-900 rounded-full overflow-hidden border border-gray-800">
+            <div id="heroExpBar" class="h-full accent-bar transition-all duration-300" style="width: 13.57%"></div>
+          </div>
+        </div>
+
+        <!-- Quick Buttons + Points + Scouter -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="bumpExpPct(1)" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">+1%</button>
+            <button onclick="bumpExpPct(5)" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">+5%</button>
+            <button onclick="bumpExpPct(10)" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold">+10%</button>
+            <button onclick="levelUpManual()" class="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-300 text-xs font-bold">Lv UP</button>
+            <button id="btnBurningToggle" onclick="toggleBurning()" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition">🔥 1+1 ON</button>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5 text-gray-400">
+              점수
+              <input id="charPointsInput" type="number" step="100" class="input-dark w-20 text-right font-bold text-amber-300 text-xs" onchange="updateProfileField('points', Number(this.value))" />
+            </label>
+            <label class="flex items-center gap-1.5 text-gray-400">
+              환산
+              <input id="charScouterInput" type="number" step="100" class="input-dark w-20 text-right font-bold text-cyan-300 text-xs" onchange="updateProfileField('scouter', Number(this.value))" />
+            </label>
+          </div>
+        </div>
+
+        <!-- API Live Detail Drawer (Appears after Nickname Lookup) -->
+        <div id="apiLiveDrawer" class="hidden pt-2.5 border-t border-gray-800/90 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-300">📊 넥슨 API 실시간 스펙 요약</span>
+            <button onclick="toggleApiDetailsBody()" id="btnApiDetailsToggle" class="text-[11px] text-gray-400 hover:text-white">상세 접기 ▲</button>
+          </div>
+          <div id="apiDetailsBody" class="space-y-2.5">
+            <div id="apiStatChips" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]"></div>
+            <div id="apiSymbolsWrap" class="space-y-1">
+              <div class="text-[11px] font-semibold text-gray-400">장착 심볼 현황</div>
+              <div id="apiSymbolsList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="apiHexaWrap" class="space-y-1">
+              <div class="text-[11px] font-semibold text-gray-400">6차 HEXA 코어</div>
+              <div id="apiHexaList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resources Card -->
+      <div class="lg:col-span-5 glass-card p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">💰 남아있는 보유 재화</h2>
+          <button onclick="addCustomResource()" class="text-[11px] px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700">+ 재화 추가</button>
+        </div>
+        <div id="resourceGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scroll">
+      <button data-tab="tasks" onclick="switchTab('tasks')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">✅ 숙제</button>
+      <button data-tab="guides" onclick="switchTab('guides')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">📅 주차 가이드</button>
+      <button data-tab="hunting" onclick="switchTab('hunting')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">🌲 사냥·경험치</button>
+      <button data-tab="bosses" onclick="switchTab('bosses')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">💎 보스 결정석</button>
+      <button data-tab="liberation" onclick="switchTab('liberation')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">⚔️ 제네시스 해방</button>
+      <button data-tab="gear" onclick="switchTab('gear')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">🛡️ 장비 로드맵</button>
+      <button data-tab="craft" onclick="switchTab('craft')" class="tab-btn px-3.5 py-2 rounded-xl bg-gray-900 border border-gray-800 text-xs sm:text-sm font-semibold text-gray-300 whitespace-nowrap transition">🔨 명장작·메모</button>
+    </nav>
+
+    <!-- ================= TAB 1: TASKS ================= -->
+    <section id="tab-tasks" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Daily -->
+        <div class="glass-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">✅ 일일 숙제 <span id="dailyCount" class="text-xs accent-text font-mono">0/5</span></h3>
+            <button onclick="resetTasks('daily')" class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300">↻ 초기화</button>
+          </div>
+          <div id="dailyTaskList" class="space-y-2"></div>
+          <form onsubmit="event.preventDefault(); addTask('daily', 'newDailyInput');" class="flex gap-2 pt-1">
+            <input id="newDailyInput" type="text" placeholder="커스텀 일일 숙제 추가..." class="input-dark flex-1 text-xs" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg accent-bg text-xs font-bold">+ 추가</button>
+          </form>
+        </div>
+
+        <!-- Weekly -->
+        <div class="glass-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white flex items-center gap-2">📅 주간 숙제 <span id="weeklyCount" class="text-xs text-amber-300 font-mono">0/8</span></h3>
+            <button onclick="resetTasks('weekly')" class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300">↻ 초기화</button>
+          </div>
+          <div id="weeklyTaskList" class="space-y-2"></div>
+          <form onsubmit="event.preventDefault(); addTask('weekly', 'newWeeklyInput');" class="flex gap-2 pt-1">
+            <input id="newWeeklyInput" type="text" placeholder="커스텀 주간 숙제 추가..." class="input-dark flex-1 text-xs" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 text-gray-950 text-xs font-bold">+ 추가</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Monthly -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">🟣 월간 숙제 <span id="monthlyCount" class="text-xs text-purple-300 font-mono">0/1</span></h3>
+          <button onclick="resetTasks('monthly')" class="text-xs px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300">↻ 초기화</button>
+        </div>
+        <div id="monthlyTaskList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: WEEKLY GUIDES ================= -->
+    <section id="tab-guides" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="weekPills" class="flex flex-wrap items-center gap-1.5"></div>
+        <button onclick="openModal('updateModal')" class="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-600 text-white font-bold">+ 새 주차 추가 / 패치</button>
+      </div>
+      <div id="guideContentArea" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= TAB 3: HUNTING & EXP ================= -->
+    <section id="tab-hunting" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Official EXP Calc -->
+        <div class="lg:col-span-6 glass-card p-4 space-y-3">
+          <div>
+            <h3 class="font-bold text-sm text-white">📊 내 실제 경험치 & 레벨 비례 % 자동 계산기</h3>
+            <p class="text-[11px] text-gray-400">2026.12.17 v.1.2.422 공식 Lv.200~350 경험치 표 기준 (한글 단위 '2조 3022억' 입력 지원)</p>
+          </div>
+          <div class="inline-block px-2.5 py-1 rounded-lg accent-soft border text-xs font-bold" id="huntCurrentBadge">Lv.276 · 13.572%</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+              <div class="text-[11px] text-gray-400" id="huntReqTitle">Lv.276 필요 경험치 (100%)</div>
+              <div class="font-mono font-bold text-white text-sm mt-1" id="huntReqNum">12,514,822,381,061</div>
+              <div class="text-xs text-cyan-400 font-semibold mt-0.5" id="huntReqKor">12조 5,148억</div>
+            </div>
+            <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+              <div class="text-[11px] text-gray-400" id="huntRemTitle">다음 레벨(Lv.277)까지 남은 EXP</div>
+              <div class="font-mono font-bold text-amber-300 text-sm mt-1" id="huntRemNum">-</div>
+              <div class="text-xs text-amber-200/80 font-semibold mt-0.5" id="huntRemKor">-</div>
+            </div>
+          </div>
+          <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="text-gray-400">목표 레벨</span>
+              <input id="targetLevelInput" type="number" min="201" max="350" value="285" class="input-dark w-16 text-center font-bold text-white" onchange="renderHunting()" />
+              <span class="text-gray-400" id="targetBurningLabel">까지 남은 총 EXP (🔥 1+1 적용):</span>
+            </div>
+            <span id="targetExpRemain" class="font-mono font-bold text-emerald-300 text-sm">-</span>
+          </div>
+        </div>
+
+        <!-- Right: Instant EXP -> % Converter -->
+        <div class="lg:col-span-6 glass-card p-4 space-y-3 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-sm text-white">⚡ 획득 경험치 → % 즉시 변환기</h3>
+            <p class="text-[11px] text-gray-400">예: 5500억, 1.2조, 550000000000 입력 시 현재 레벨 기준 % 자동 계산</p>
+          </div>
+          <input id="convExpInput" type="text" placeholder="획득 경험치 입력 (예: 5500억 또는 1.2조)" class="input-dark w-full text-sm" oninput="updateExpConverter()" />
+          <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3 text-center">
+            <div class="text-[11px] text-gray-400" id="convLevelLabel">Lv.276 기준 환산 퍼센트</div>
+            <div class="text-2xl font-black text-cyan-300 font-mono mt-0.5" id="convPctOut">0.000%</div>
+            <div class="text-[11px] text-gray-500 font-mono" id="convRawOut">0 EXP</div>
+          </div>
+          <button onclick="applyConvertedExp()" class="w-full py-2.5 rounded-xl accent-bg font-bold text-xs sm:text-sm hover:opacity-90 transition">+ 내 실제 경험치에 반영 (초과 시 자동 레벨업)</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="huntKpiCards"></div>
+
+      <!-- Add Hunting Record + Mob Level Bonus Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-white">🌲 사냥 메소 & 경험치 기록 추가</h3>
+            <div class="flex gap-1 text-[11px]">
+              <button onclick="setHuntMinutes(30)" class="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-300">30분</button>
+              <button onclick="setHuntMinutes(60)" class="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-300">1시간</button>
+              <button onclick="setHuntMinutes(120)" class="px-2 py-1 rounded accent-soft border font-bold">1소재(2시간)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="space-y-1">
+              <span class="text-gray-400">날짜</span>
+              <input id="logDate" type="date" class="input-dark w-full" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-gray-400">사냥터명</span>
+              <input id="logMap" type="text" placeholder="예: 도원경 여름" class="input-dark w-full" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-gray-400">사냥 시간 (분)</span>
+              <input id="logMinutes" type="number" value="60" min="1" class="input-dark w-full" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-gray-400">획득 경험치 (숫자/한글)</span>
+              <input id="logExpRaw" type="text" placeholder="예: 1.5조" class="input-dark w-full" oninput="syncLogExpFromRaw()" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-gray-400">또는 경험치 % (자동 변환)</span>
+              <input id="logExpPct" type="number" step="0.001" placeholder="예: 12.500" class="input-dark w-full" oninput="syncLogExpFromPct()" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-gray-400">획득 사냥 메소 (예: 1.5억)</span>
+              <input id="logMeso" type="text" placeholder="예: 1.5억 또는 150000000" class="input-dark w-full" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="flex items-center gap-1.5 text-gray-400">조각 <input id="logFrag" type="number" value="0" min="0" class="input-dark w-16 text-center" /></label>
+              <label class="flex items-center gap-1.5 text-gray-300 cursor-pointer"><input id="chkAddExp" type="checkbox" checked class="accent-emerald-500" /> 실제 경험치 합산</label>
+              <label class="flex items-center gap-1.5 text-gray-300 cursor-pointer"><input id="chkAddMeso" type="checkbox" checked class="accent-amber-500" /> 보유 메소 합산</label>
+            </div>
+            <button onclick="saveHuntingLog()" class="px-4 py-2 rounded-xl accent-bg font-bold">+ 사냥 기록 저장</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card p-4 space-y-2.5">
+          <h3 class="font-bold text-sm text-white">📌 사냥터 레벨 차이 경험치 배율</h3>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between p-2 rounded-lg bg-emerald-950/40 border border-emerald-800/40"><span class="text-gray-300">±1 레벨</span><span class="font-bold text-emerald-300">120% (최고 효율)</span></div>
+            <div class="flex justify-between p-2 rounded-lg bg-[#0B0F19] border border-gray-800"><span class="text-gray-300">±2 ~ 4 레벨</span><span class="font-bold text-cyan-300">110%</span></div>
+            <div class="flex justify-between p-2 rounded-lg bg-[#0B0F19] border border-gray-800"><span class="text-gray-300">±5 ~ 9 레벨</span><span class="font-bold text-gray-200">105%</span></div>
+            <div class="flex justify-between p-2 rounded-lg bg-[#0B0F19] border border-gray-800"><span class="text-gray-300">±10 ~ 19 레벨</span><span class="text-gray-400">100% ~ 85%</span></div>
+            <div class="flex justify-between p-2 rounded-lg bg-red-950/30 border border-red-900/40"><span class="text-gray-300">±20 레벨 이상</span><span class="font-bold text-red-400">70% 이하 (비추천)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hunting Log Table -->
+      <div class="glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-white">📜 사냥 기록장 <span id="huntLogCount" class="text-gray-400 text-xs">(0건)</span></h3>
+          <button onclick="clearHuntingLogs()" class="text-xs text-gray-500 hover:text-red-400">전체 삭제</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-gray-400 border-b border-gray-800">
+              <tr>
+                <th class="py-2 px-2">날짜</th>
+                <th class="py-2 px-2">사냥터</th>
+                <th class="py-2 px-2">시간</th>
+                <th class="py-2 px-2 text-right">획득 경험치 (%)</th>
+                <th class="py-2 px-2 text-right">획득 메소</th>
+                <th class="py-2 px-2 text-right">조각</th>
+                <th class="py-2 px-2 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="huntLogBody" class="divide-y divide-gray-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: BOSS CRYSTALS ================= -->
+    <section id="tab-bosses" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btnBossModeChall" onclick="setBossMode('challengers')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🔥 챌린저스 보스</button>
+            <button id="btnBossModeMain" onclick="setBossMode('main')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🏠 본섭 보스 (다캐릭)</button>
+            <div id="mainCharBar" class="hidden flex items-center gap-1.5">
+              <select id="mainCharSelect" onchange="selectMainBossChar(this.value)" class="input-dark text-xs py-1"></select>
+              <button onclick="addMainBossChar()" class="px-2 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-200">+ 캐릭</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="applyBossPreset('gm_w2')" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-700/50 text-emerald-300 font-semibold hover:bg-emerald-900/70">지명 그마 2주차</button>
+            <button onclick="applyBossPreset('ch_w2')" class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-700/50 text-amber-300 font-semibold hover:bg-amber-900/70">지명 챌린저 2주차</button>
+            <button onclick="resetBossChecks()" class="px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300">↻ 초기화</button>
+          </div>
+        </div>
+
+        <!-- Crystal Summary Bar -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">주간 보스 상위 12개 합계</div>
+            <div id="bossWeeklyTotal" class="text-lg font-black text-amber-300 font-mono mt-0.5">0 메소</div>
+            <div id="bossWeeklyCount" class="text-[11px] text-gray-400">선택 0 / 12개</div>
+          </div>
+          <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">검마 · 힐데 · 일일 보스 추가</div>
+            <div id="bossExtraTotal" class="text-lg font-black text-cyan-300 font-mono mt-0.5">0 메소</div>
+            <div id="bossIdLimitText" class="text-[11px] text-gray-400">주간 ID 결정석 0 / 90개</div>
+          </div>
+          <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">이번 주 총 보스 수익</div>
+            <div id="bossGrandTotal" class="text-lg font-black text-emerald-300 font-mono mt-0.5">0 메소</div>
+            <div id="bossGrandEok" class="text-[11px] text-emerald-400/80 font-semibold">약 0.00억 메소</div>
+          </div>
+          <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3 flex flex-col justify-center gap-1.5">
+            <button onclick="addBossMesoToResources()" class="w-full py-2 rounded-lg accent-bg text-xs font-bold hover:opacity-90">💰 보유 메소에 더하기</button>
+            <span class="text-[10px] text-gray-500 text-center">2026 최신 패치 결정석 기준 (1~6인 분배 반영)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Boss Grid -->
+      <div class="glass-card p-4 space-y-3">
+        <h3 class="font-bold text-sm text-white">💎 주간 보스 (상위 12개 자동 정산 · 1~6인 파티 분배 지원)</h3>
+        <div id="weeklyBossGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Special & Daily Bosses -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="glass-card p-4 space-y-3">
+          <h3 class="font-bold text-sm text-white">👑 월간 검은 마법사 & 시즌 보스 힐데</h3>
+          <div id="specialBossList" class="space-y-2"></div>
+        </div>
+        <div class="glass-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white">🗓️ 일일 보스 (주간 90개 한도 · 일 11개 / 수 12개 추천)</h3>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-gray-400">주간 일수</span>
+              <input id="dailyBossDays" type="number" min="1" max="7" value="7" class="input-dark w-12 text-center" onchange="saveAndRenderBosses()" />
+            </div>
+          </div>
+          <div id="dailyBossList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: GENESIS LIBERATION ================= -->
+    <section id="tab-liberation" class="tab-panel hidden space-y-4">
+      <!-- Top Summary & Calendar Sim -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-white">⚔️ 제네시스 무기 해방 트래커 (최대 누적 6,500)</h3>
+              <p class="text-[11px] text-gray-400">2026 겨울 제네시스 패스 기준 · 패스 적용 시 어둠의 흔적 3배 + 6인 파티격 + 대적자의 힘 버프</p>
+            </div>
+            <button id="btnGenPassToggle" onclick="toggleGenesisPass()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">⚡ 제네시스 패스 (3배) ON</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3 space-y-1">
+              <span class="text-gray-400">누적 어둠의 흔적 (0~6,500)</span>
+              <input id="libTracesInput" type="number" min="0" max="6500" class="input-dark w-full font-mono font-bold text-purple-300 text-sm" onchange="updateLibTraces(this.value)" />
+            </label>
+            <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+              <div class="text-gray-400">주간 예상 획득량 (체크 기준)</div>
+              <div id="libWeeklyEarn" class="font-mono font-bold text-emerald-300 text-base mt-1">+0 / 주</div>
+              <div id="libMonthlyEarn" class="text-[11px] text-gray-400">월간 검마 포함 시 별도 합산</div>
+            </div>
+            <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3">
+              <div class="text-gray-400">예상 완전 해방일 (실제 달력)</div>
+              <div id="libEtaDate" class="font-bold text-amber-300 text-base mt-1">-</div>
+              <div id="libEtaCompare" class="text-[11px] text-gray-400">패스 미적용 대비 비교</div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span id="libStageLabel" class="font-semibold text-purple-300">1단계: 반 레온의 흔적 진행 중</span>
+              <span id="libProgressPct" class="font-mono text-gray-300">0.0%</span>
+            </div>
+            <div class="w-full h-3 bg-gray-900 rounded-full overflow-hidden border border-gray-800">
+              <div id="libProgressBar" class="h-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 transition-all" style="width: 4%"></div>
+            </div>
+          </div>
+
+          <!-- 8 Stages Grid -->
+          <div id="libStagesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1"></div>
+        </div>
+
+        <!-- Right: Boss Trace Calculator -->
+        <div class="lg:col-span-5 glass-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-white">🧮 보스별 어둠의 흔적 계산기</h3>
+            <button onclick="importBossesToLiberation()" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-950/80 border border-cyan-700/60 text-cyan-300 font-bold hover:bg-cyan-900">💎 보스 탭 불러오기</button>
+          </div>
+          <div id="libBossCalcList" class="space-y-1.5 max-h-[340px] overflow-y-auto custom-scroll pr-1"></div>
+          <button onclick="applyWeeklyTraces()" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">+ 이번 주 획득 흔적 누적에 더하기</button>
+        </div>
+      </div>
+
+      <!-- Genesis Pass PLUS (2026 Winter) -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-white">✨ 제네시스 패스 PLUS 미션 & 대적자 코인 트래커 (2026.12.17 ~ 2027.03.17)</h3>
+            <p class="text-[11px] text-gray-400">해방 완료 후 참여 가능 · 기본(심환불 20 + 블큐 20 + 화에큐 20 + 코인 500) + 프리미엄(코인 10,000)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnGenPlusPrem" onclick="toggleGenPlusPremium()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">👑 프리미엄 티켓 ON</button>
+            <span id="genPlusCoinTotal" class="px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-700/60 text-amber-300 text-xs font-bold">대적자 코인 0 / 10,500</span>
+          </div>
+        </div>
+        <div id="genPlusMissionList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6: GEAR ROADMAP ================= -->
+    <section id="tab-gear" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="gearRoadmapTitle" class="font-bold text-sm text-white">🛡️ 그랜드마스터 컷 17부위 장비 로드맵</h3>
+          <p id="gearRoadmapSub" class="text-xs text-gray-400">일반 장신구 18성 · 윗잠 15~18% · 에디 2줄 기준 (상태 클릭으로 전환)</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="gearProgressBadge" class="px-3 py-1 rounded-full accent-soft border font-bold">완료 0 / 17</span>
+        </div>
+      </div>
+
+      <!-- Optional Live Equipped Items from Nexon API -->
+      <div id="apiGearCompareCard" class="hidden glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-bold text-xs text-cyan-300">📡 넥슨 API로 불러온 내 실제 장착 장비</h4>
+          <span id="apiGearCount" class="text-[11px] text-gray-400"></span>
+        </div>
+        <div id="apiGearGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-gray-900/90 text-gray-300 border-b border-gray-800">
+              <tr>
+                <th class="py-2.5 px-3">부위</th>
+                <th class="py-2.5 px-3">목표 아이템</th>
+                <th class="py-2.5 px-3">스타포스</th>
+                <th class="py-2.5 px-3">윗잠 / 에디 목표</th>
+                <th class="py-2.5 px-3">작 · 추옵 · 강화 팁</th>
+                <th class="py-2.5 px-3">내 현황 메모</th>
+                <th class="py-2.5 px-3 text-center">상태</th>
+              </tr>
+            </thead>
+            <tbody id="gearTableBody" class="divide-y divide-gray-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 7: CRAFTING & MEMO ================= -->
+    <section id="tab-craft" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 glass-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-white">🔨 장비제작 명장작 최대효율 계산기 (1Lv → 명장)</h3>
+              <p class="text-[11px] text-gray-400">총 피로도 1,270 (기본 3일 컷 · 달인 퀘/손재주 시 2일 컷) · 고급 무기 제련 크뎀 +5% 영구 유지</p>
+            </div>
+            <span id="craftNetCostBadge" class="px-3 py-1 rounded-xl bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 text-xs font-bold">실질 순비용: 1,915,000 메소</span>
+          </div>
+
+          <!-- 5 Stage Checklist -->
+          <div id="craftStageList" class="space-y-1.5"></div>
+
+          <!-- Material Price Inputs -->
+          <div class="pt-2 space-y-2">
+            <div class="text-xs font-bold text-amber-300">경매장 시세 & 보유 수량 입력 (반드시 가공품 기준!)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-gray-400 border-b border-gray-800">
+                  <tr>
+                    <th class="py-1.5 px-2">재료명</th>
+                    <th class="py-1.5 px-2 text-center">총 필요</th>
+                    <th class="py-1.5 px-2 text-center">보유</th>
+                    <th class="py-1.5 px-2 text-right">개당 시세(메소)</th>
+                    <th class="py-1.5 px-2 text-right">구매 비용</th>
+                  </tr>
+                </thead>
+                <tbody id="craftMatBody" class="divide-y divide-gray-800/60"></tbody>
+              </table>
+            </div>
+            <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label class="flex items-center gap-2 text-gray-300">
+                제작한 마법의 숫돌(31개) 개당 판매가:
+                <input id="whetstonePriceInput" type="number" step="10000" class="input-dark w-28 text-right font-mono" onchange="updateWhetstonePrice(this.value)" />
+                <span class="text-gray-500">메소 (수수료 5% 제외)</span>
+              </label>
+              <div id="craftCostDetail" class="font-mono text-gray-300"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-card p-4 flex flex-col gap-3">
+          <h3 class="font-bold text-sm text-white">📝 나만의 자유 메모장</h3>
+          <textarea id="freeMemoInput" rows="16" placeholder="매물 가격 메모, 3주차 준비물, 시드링 시세, 길드 공지 등을 자유롭게 적어두세요. 입력 즉시 브라우저에 자동 저장됩니다!" class="input-dark w-full flex-1 text-xs leading-relaxed resize-none" oninput="saveMemo(this.value)"></textarea>
+          <div class="text-[11px] text-gray-500 flex justify-between">
+            <span>자동 저장 중 (브라우저 localStorage)</span>
+            <span id="memoLen">0자</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="pt-6 pb-4 border-t border-gray-800/70 text-center text-[11px] text-gray-500 space-y-1">
+      <p>Data based on <span class="text-gray-300 font-semibold">NEXON Open API</span> · 기준 가이드: 유튜브 <a href="https://www.youtube.com/watch?v=V51M7TKHISM" target="_blank" class="text-cyan-400 hover:underline">지명 (챌린저스 시즌 5)</a></p>
+      <p>각 사용자의 체크 기록과 보유 재화는 본인 브라우저에 독립 저장되며, 링크를 공유해도 서로의 기록이 섞이지 않습니다.</p>
+    </footer>
+  </main>
+
+  <!-- MODAL: API SETTINGS -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full p-5 space-y-4 border-gray-700">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">🔌 넥슨 Open API 연동 상태</h3>
+        <button onclick="closeModal('apiModal')" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="apiModalStatusBox" class="p-3 rounded-xl bg-gray-900 border border-gray-800 text-xs space-y-1"></div>
+      <div class="space-y-2 text-xs">
+        <label class="block text-gray-300 font-semibold">개인 API 키 (선택 · 서버 키가 없을 때만 필요)</label>
+        <input id="personalApiKeyInput" type="password" placeholder="test_... 또는 live_... (비워두면 서버 키 사용)" class="input-dark w-full font-mono text-xs" />
+        <p class="text-[11px] text-gray-500">Cloudflare 변수 및 시크릿에 <code class="text-cyan-300">NEXON_API_KEY</code>가 등록되어 있으면 방문자는 아무 키도 입력하지 않고 닉네임만으로 바로 조회할 수 있습니다.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="clearPersonalApiKey()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300">개인 키 삭제</button>
+        <button onclick="savePersonalApiKey()" class="px-4 py-2 rounded-lg accent-bg text-xs font-bold">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 3주차+ SMART UPDATE -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-2xl w-full p-5 space-y-4 border-gray-700 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">⚡ 3주차 · 4주차+ 스마트 가이드 업데이트</h3>
+        <button onclick="closeModal('updateModal')" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-700/50 text-xs text-indigo-200 space-y-2">
+        <p><b>가장 쉬운 방법:</b> 지명님 3주차 영상이 올라오면 아래 버튼으로 요청 문구를 복사해 제미나이에게 링크와 함께 보내고, 받은 JSON을 붙여넣으세요. 기존 1·2주차 기록은 그대로 유지됩니다!</p>
+        <button onclick="copyGeminiPrompt()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">📋 제미나이에게 3주차 JSON 패치 요청 문구 복사</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <label class="font-semibold text-gray-300">적용할 트랙</label>
+        <select id="patchTrackSelect" class="input-dark w-full">
+          <option value="gm">🏆 그랜드마스터 (GM)</option>
+          <option value="challenger">👑 챌린저 (Challenger)</option>
+        </select>
+        <label class="font-semibold text-gray-300 block pt-1">JSON 패치 붙여넣기</label>
+        <textarea id="patchJsonInput" rows="8" placeholder='{"id":"w3","title":"3주차 (12/31~1/6)","summary":"278Lv → 282Lv","videoUrl":"https://youtu.be/...","days":[{"day":"목","goal":"280Lv","tasks":"서플라이 정산..."}],"upgrades":[{"name":"아케인 심볼 18Lv","cost":"4억","desc":"전 지역 18레벨"}],"bosses":["하드 스우","하드 데미안"]}' class="input-dark w-full font-mono text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('updateModal')" class="px-3 py-2 rounded-lg bg-gray-800 text-xs text-gray-300">취소</button>
+        <button onclick="applyWeekPatch()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">✅ 새 주차 적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. OFFICIAL EXP TABLE (2026.12.17 v.1.2.422, Lv.200 ~ Lv.349)
+    // =========================================================================
+    const EXP_TABLE = {
+      200: 2207026470, 201: 2471869646, 202: 2768494003, 203: 3100713283, 204: 3472798876,
+      205: 3889534741, 206: 4356278909, 207: 4879032378, 208: 5464516263, 209: 6120258214,
+      210: 7344309856, 211: 8152183940, 212: 9048924173, 213: 10044305832, 214: 11149179473,
+      215: 13379015367, 216: 14583126750, 217: 15895608157, 218: 17326212891, 219: 18885572051,
+      220: 22662686461, 221: 24249074513, 222: 25946509728, 223: 27762765408, 224: 29706158986,
+      225: 35647390783, 226: 38142708137, 227: 40812697706, 228: 43669586545, 229: 46726457603,
+      230: 56071749123, 231: 57753901596, 232: 59486518643, 233: 61271114202, 234: 63109247628,
+      235: 75731097153, 236: 78003030067, 237: 80343120969, 238: 82753414598, 239: 85236017035,
+      240: 102283220442, 241: 105351717055, 242: 108512268566, 243: 111767636622, 244: 115120665720,
+      245: 138144798864, 246: 142289142829, 247: 146557817113, 248: 150954551626, 249: 155483188174,
+      250: 186579825808, 251: 192177220582, 252: 197942537199, 253: 203880813314, 254: 209997237713,
+      255: 216297154844, 256: 222786069489, 257: 229469651573, 258: 236353741120, 259: 243444353353,
+      260: 1731919984062, 261: 1749239183902, 262: 1766731575741, 263: 1784398891498, 264: 1802242880412,
+      265: 2342915744535, 266: 2366344901980, 267: 2390008350999, 268: 2413908434508, 269: 2438047518853,
+      270: 5412465491853, 271: 5466590146771, 272: 5521256048238, 273: 5576468608720, 274: 5632233294807,
+      275: 11377111255510, 276: 12514822381061, 277: 13766304619167, 278: 15142935081083, 279: 16657228589191,
+      280: 33647601750165, 281: 37012361925181, 282: 40713598117699, 283: 44784957929468, 284: 49263453722414,
+      285: 99512176519276, 286: 109463394171203, 287: 120409733588323, 288: 132450706947155, 289: 145695777641870,
+      290: 294305470836577, 291: 323736017920234, 292: 356109619712257, 293: 391720581683482, 294: 430892639851830,
+      295: 870403132500696, 296: 957443445750765, 297: 1053187790325841, 298: 1158506569358425, 299: 1274357226294267,
+      300: 1592946532867833, 301: 1624805463525189, 302: 1657301572795692, 303: 1690447604251605, 304: 1724256556336637,
+      305: 2155320695420796, 306: 2198427109329212, 307: 2242395651515796, 308: 2287243564546112, 309: 2332988435837034,
+      310: 2916235544796292, 311: 2974560255692218, 312: 3034051460806062, 313: 3094732490022183, 314: 3156627139822626,
+      315: 3945783924778282, 316: 4024699603273847, 317: 4105193595339324, 318: 4187297467246110, 319: 4271043416591032,
+      320: 5338804270738790, 321: 5445580356153566, 322: 5554491963276637, 323: 5665581802542170, 324: 5778893438593014,
+      325: 11557786877186028, 326: 11788942614729748, 327: 12024721467024344, 328: 12265215896364832, 329: 12510520214292128,
+      330: 15638150267865160, 331: 15950913273222464, 332: 16269931538686914, 333: 16595330169460652, 334: 16927236772849866,
+      335: 21159045966062332, 336: 21582226885383580, 337: 22013871423091252, 338: 22454148851553076, 339: 22903231828584136,
+      340: 28629039785730168, 341: 29201620581444772, 342: 29785652993073668, 343: 30381366052935140, 344: 30988993373993844,
+      345: 38736241717492304, 346: 39510966551842152, 347: 40301185882878992, 348: 41107209600536576, 349: 41929353792547312
+    };
+
+    function getReqExp(lv) {
+      const clamped = Math.max(200, Math.min(349, Math.floor(lv || 260)));
+      return EXP_TABLE[clamped] || EXP_TABLE[276];
+    }
+
+    function formatKoreanNum(num) {
+      const n = Math.floor(Math.abs(Number(num) || 0));
+      const sign = num < 0 ? '-' : '';
+      if (n === 0) return '0';
+      const gyeong = Math.floor(n / 1e16);
+      const jo = Math.floor((n % 1e16) / 1e12);
+      const eok = Math.floor((n % 1e12) / 1e8);
+      const man = Math.floor((n % 1e8) / 1e4);
+      const parts = [];
+      if (gyeong) parts.push(`${gyeong.toLocaleString()}경`);
+      if (jo) parts.push(`${jo.toLocaleString()}조`);
+      if (eok) parts.push(`${eok.toLocaleString()}억`);
+      if (!gyeong && !jo && man) parts.push(`${man.toLocaleString()}만`);
+      if (!parts.length) return sign + n.toLocaleString();
+      return sign + parts.slice(0, 2).join(' ');
+    }
+
+    function parseKoreanInput(str) {
+      if (typeof str === 'number') return str;
+      const s = String(str || '').replace(/,/g, '').replace(/\s+/g, '').trim();
+      if (!s) return 0;
+      if (/^[0-9.]+$/.test(s)) return Number(s);
+      let total = 0;
+      let matched = false;
+      const units = [['경', 1e16], ['조', 1e12], ['억', 1e8], ['만', 1e4]];
+      let rest = s;
+      for (const [u, mult] of units) {
+        const idx = rest.indexOf(u);
+        if (idx !== -1) {
+          const val = parseFloat(rest.slice(0, idx));
+          if (!isNaN(val)) { total += val * mult; matched = true; }
+          rest = rest.slice(idx + 1);
+        }
+      }
+      if (rest && !isNaN(parseFloat(rest))) total += parseFloat(rest);
+      return matched ? Math.round(total) : (Number(s.replace(/[^0-9.]/g, '')) || 0);
+    }
+
+    // =========================================================================
+    // 2. STATIC DATASETS (BOSSES, LIBERATION, GUIDES, GEAR, CRAFT)
+    // =========================================================================
+    const WEEKLY_BOSSES = [
+      { id: 'zakum', name: '자쿰', diffs: [{ label: '카오스', price: 8080000 }] },
+      { id: 'hilla', name: '힐라', diffs: [{ label: '하드', price: 5750000 }] },
+      { id: 'pb', name: '핑크빈', diffs: [{ label: '카오스', price: 6580000 }] },
+      { id: 'cygnus', name: '시그너스', diffs: [{ label: '이지', price: 4550000 }, { label: '노멀', price: 7500000 }] },
+      { id: 'magnus', name: '매그너스', diffs: [{ label: '하드', price: 8560000 }] },
+      { id: 'pierre', name: '피에르', diffs: [{ label: '카오스', price: 8170000 }] },
+      { id: 'vonbon', name: '반반', diffs: [{ label: '카오스', price: 8150000 }] },
+      { id: 'bqueen', name: '블러디 퀸', diffs: [{ label: '카오스', price: 8140000 }] },
+      { id: 'vellum', name: '벨룸', diffs: [{ label: '카오스', price: 9280000 }] },
+      { id: 'pap', name: '파풀라투스', diffs: [{ label: '카오스', price: 13800000 }] },
+      { id: 'lotus', name: '스우', diffs: [{ label: '노멀', price: 17600000 }, { label: '하드', price: 54200000 }, { label: '익스트림', price: 392000000 }] },
+      { id: 'damien', name: '데미안', diffs: [{ label: '노멀', price: 18400000 }, { label: '하드', price: 51500000 }] },
+      { id: 'gslime', name: '가엔슬', diffs: [{ label: '노멀', price: 26800000 }, { label: '카오스', price: 79100000 }] },
+      { id: 'lucid', name: '루시드', diffs: [{ label: '이지', price: 31400000 }, { label: '노멀', price: 37500000 }, { label: '하드', price: 66200000 }] },
+      { id: 'will', name: '윌', diffs: [{ label: '이지', price: 34000000 }, { label: '노멀', price: 43300000 }, { label: '하드', price: 81200000 }] },
+      { id: 'dusk', name: '더스크', diffs: [{ label: '노멀', price: 46300000 }, { label: '카오스', price: 73500000 }] },
+      { id: 'vhilla', name: '진 힐라', diffs: [{ label: '노멀', price: 74900000 }, { label: '하드', price: 112000000 }] },
+      { id: 'dunkel', name: '듄켈', diffs: [{ label: '노멀', price: 50000000 }, { label: '하드', price: 99400000 }] },
+      { id: 'seren', name: '세렌', diffs: [{ label: '노멀', price: 185000000 }, { label: '하드', price: 256000000 }, { label: '익스트림', price: 1200000000 }] },
+      { id: 'kalos', name: '칼로스', diffs: [{ label: '이지', price: 215000000 }, { label: '노멀', price: 295000000 }, { label: '카오스', price: 780000000 }, { label: '익스트림', price: 1850000000 }] },
+      { id: 'adversary', name: '최초의 대적자', diffs: [{ label: '이지', price: 235000000 }, { label: '노멀', price: 330000000 }, { label: '하드', price: 860000000 }] },
+      { id: 'kaling', name: '카링', diffs: [{ label: '이지', price: 265000000 }, { label: '노멀', price: 380000000 }, { label: '하드', price: 960000000 }, { label: '익스트림', price: 2300000000 }] },
+      { id: 'limbo', name: '림보', diffs: [{ label: '노멀', price: 460000000 }, { label: '하드', price: 1150000000 }] },
+      { id: 'baldrix', name: '발드릭스/벨로나', diffs: [{ label: '이지', price: 310000000 }, { label: '노멀', price: 520000000 }, { label: '하드', price: 1280000000 }] }
+    ];
+
+    const SPECIAL_BOSSES = [
+      { id: 'bm', name: '검은 마법사 (월간)', diffs: [{ label: '하드', price: 700000000 }, { label: '익스트림', price: 2500000000 }] },
+      { id: 'hilde', name: '시즌 보스 힐데 (메소 주머니)', diffs: [{ label: '노멀', price: 100000000 }, { label: '하드', price: 250000000 }, { label: '익스트림', price: 500000000 }] }
+    ];
+
+    const DAILY_BOSSES = [
+      { id: 'd_ark', name: '노멀 아카이럼', price: 1260000 },
+      { id: 'd_mag', name: '노멀 매그너스', price: 1296000 },
+      { id: 'd_pap', name: '노멀 파풀라투스', price: 1332000 },
+      { id: 'd_vl', name: '하드 반 레온', price: 1225000 },
+      { id: 'd_pb', name: '노멀 핑크빈', price: 702000 },
+      { id: 'd_ht', name: '카오스 혼테일', price: 676000 },
+      { id: 'd_ran', name: '하드 반레온/카웅', price: 625000 },
+      { id: 'd_ra', name: '노멀 루타 4종 합산', price: 1936000, crystals: 4 }
+    ];
+
+    const LIB_STAGES = [
+      { step: 1, boss: '반 레온', req: 500, cum: 500 },
+      { step: 2, boss: '아카이럼', req: 500, cum: 1000 },
+      { step: 3, boss: '매그너스', req: 500, cum: 1500 },
+      { step: 4, boss: '스우', req: 1000, cum: 2500 },
+      { step: 5, boss: '데미안', req: 1000, cum: 3500 },
+      { step: 6, boss: '윌', req: 1000, cum: 4500 },
+      { step: 7, boss: '루시드', req: 1000, cum: 5500 },
+      { step: 8, boss: '진 힐라', req: 1000, cum: 6500 }
+    ];
+
+    const LIB_BOSS_TRACES = [
+      { id: 'lotus', name: '스우', type: 'weekly', diffs: [{ label: '노멀', base: 10 }, { label: '하드/익스', base: 50 }] },
+      { id: 'damien', name: '데미안', type: 'weekly', diffs: [{ label: '노멀', base: 10 }, { label: '하드', base: 50 }] },
+      { id: 'lucid', name: '루시드', type: 'weekly', diffs: [{ label: '이지', base: 15 }, { label: '노멀', base: 20 }, { label: '하드', base: 65 }] },
+      { id: 'will', name: '윌', type: 'weekly', diffs: [{ label: '이지', base: 15 }, { label: '노멀', base: 25 }, { label: '하드', base: 75 }] },
+      { id: 'dusk', name: '더스크', type: 'weekly', diffs: [{ label: '노멀', base: 20 }, { label: '카오스', base: 65 }] },
+      { id: 'vhilla', name: '진 힐라', type: 'weekly', diffs: [{ label: '노멀', base: 45 }, { label: '하드', base: 90 }] },
+      { id: 'dunkel', name: '듄켈', type: 'weekly', diffs: [{ label: '노멀', base: 25 }, { label: '하드', base: 75 }] },
+      { id: 'bm', name: '검은 마법사 (월간)', type: 'monthly', diffs: [{ label: '하드/익스', base: 600 }] }
+    ];
+
+    const GEN_PLUS_MISSIONS = [
+      { id: 'gp1', open: '해방 직후', boss: '하드 검은 마법사 이상', baseReward: '대적자의 심환불 20개', baseCoins: 0, premCoins: 2500 },
+      { id: 'gp2', open: '1월 21일', boss: '노멀 세렌 이상', baseReward: '대적자의 블랙 큐브 10개', baseCoins: 0, premCoins: 1500 },
+      { id: 'gp3', open: '1월 28일', boss: '이지 칼로스 이상', baseReward: '대적자의 블랙 큐브 10개', baseCoins: 0, premCoins: 1500 },
+      { id: 'gp4', open: '2월 4일', boss: '이지 대적자 이상', baseReward: '대적자의 화에큐 10개', baseCoins: 0, premCoins: 1500 },
+      { id: 'gp5', open: '2월 11일', boss: '이지 카링 이상', baseReward: '대적자의 화에큐 10개', baseCoins: 0, premCoins: 1500 },
+      { id: 'gp6', open: '2월 18일', boss: '이지 벨로나 이상', baseReward: '대적자 코인 500개', baseCoins: 500, premCoins: 1500 }
+    ];
+
+    const DEFAULT_GUIDES = {
+      gm: [
+        {
+          id: 'w1',
+          title: '1주차 (12/17 ~ 12/23)',
+          summary: '목표 Lv.274 · 1주차 정산(플래티넘 24,000+ · 솔 에르다 50개 · 아이템 버닝 4단계)',
+          videoUrl: 'https://www.youtube.com/watch?v=Ue2HinHvG_w',
+          notice: '12/18 수정 공지: 블루베리 농장은 Lv.260~284 전 구간 효율 동일, VIP 사우나는 MVP 리조트와 동일 효율(2.2배 상향), 메카디바 1주차 경험치 제외.',
+          days: [
+            { day: '1일차 (목)', goal: 'Lv.262 2.3%', tasks: '하이퍼블링크 260 → 6차 전직 → 하이퍼스탯/어빌 → 이벤링 2개 드메 → 핑크빛 성배 → 윈터 카운트다운 헥사 강화 → 연합의 의지/길드 가입 → 카벨 + 일보 11개' },
+            { day: '2일차 (금)', goal: 'Lv.264+', tasks: '얼어붙은 결정 8회 사냥 → 5차 코어 강화 → 아케인 심볼 11Lv → 카자쿰/카블퀸/하매/카파풀 → 브론즈 달성(컨티 3렙 추천)' },
+            { day: '3일차 (토)', goal: 'Lv.266+', tasks: 'HEXA 광산 4회(기운 6개/조각 200개) → 아케인 심볼 12Lv → 노멀 가엔슬·루시드·윌·더스크·듄켈 → 실버 달성 & 아베 3단계' },
+            { day: '4일차 (일)', goal: 'Lv.268', tasks: '일요일 익스트림 몬스터파크(경쿠 상자) → 아이템 버닝 4단계 해금 → 일퀘·몬파·일보' },
+            { day: '5일차 (월)', goal: 'Lv.272 42.8%', tasks: 'EXP 교환권 3,000장 + 사우나 → Lv.270 달성 → 블루베리 농장 4장 사용 → 골드 달성(페어리 하트) → 아케인 13Lv → 하드 스우' },
+            { day: '6일차 (화)', goal: 'Lv.272 72%', tasks: '사냥 1시간(부스터 4회) + 일퀘 + 무료 몬파 2회 + 일보 11개' },
+            { day: '7일차 (수)', goal: 'Lv.274 45.4%', tasks: '일보 12개(주 90개 맞춤) → 아케인 14Lv → 하드 데미안 → 에픽 던전 추가보상 1단계 → 플래티넘 달성' }
+          ],
+          upgrades: [
+            { name: '이벤트 링 2개 레전 드/메 20%', cost: '교역주화', desc: '워밍업/하버 반지 레잠 + 명큐로 메획/드롭 20%' },
+            { name: '아케인 심볼 전 지역 14Lv', cost: '약 4.8억', desc: '일일/주간 심볼로 단계별 업그레이드' },
+            { name: 'HEXA 버닝 광산 4회 & 페이백 수령', cost: '0억', desc: '광산 4회(기운 6/조각 200) + 페이백 일괄 수령' }
+          ],
+          bosses: ['카블퀸', '하드 매그', '카벨룸', '카파풀', '노멀 가엔슬', '노멀 루시드', '노멀 윌', '노멀 더스크', '노멀 듄켈', '하드 스우', '하드 데미안']
+        },
+        {
+          id: 'w2',
+          title: '2주차 (12/24 ~ 12/30)',
+          summary: '목표 Lv.278 75.3% · 사파이어 41,900점 · 수익 약 15억 · 아베 7단계 · 해방 2,160점',
+          videoUrl: 'https://www.youtube.com/watch?v=V51M7TKHISM',
+          notice: '목요일 0시 서플라이 EXP 4,494장 + 패스 9렙 1,000장으로 276Lv 먼저 찍고 도원경 몬파/일퀘 진입! 일퀘·몬파 전 보약(몬파 5렙·그란디스 2렙) 필수!',
+          days: [
+            { day: '1일차 (목 12/24)', goal: 'Lv.276 42.4%', tasks: '0시 서플라이 EXP 4,494장 → 사냥 → 보약 찍기(몬파5·그란2) → 오디움 일퀘 → 패스 9렙 1,000장(276Lv) → 블루베리 2장 → 도원경 몬파 2회·일퀘 → 사우나 2장' },
+            { day: '2일차 (금 12/25)', goal: 'Lv.276 83.4%', tasks: '사냥 1시간(VIP 부스터 4 + 결정 4) → 전 지역 일퀘 + 도원경 몬파 2회 → 블루베리 1장 → VIP 사우나 2장' },
+            { day: '3일차 (토 12/26)', goal: 'Lv.276 99.4%', tasks: '사냥 1시간(부스터/결정 8회) → 전 지역 일퀘 + 도원경 몬파 2회' },
+            { day: '4일차 (일 12/27)', goal: 'Lv.278 24.1%', tasks: '사냥 1시간(부스터/결정 8회) → 익스트림 몬스터파크(일요일 경쿠 상자) → 전 지역 일퀘 + 도원경 몬파 2회' },
+            { day: '5일차 (월 12/28)', goal: 'Lv.278 34.0%', tasks: '사냥 1시간(남은 부스터 1개) → 전 지역 일퀘 + 도원경 몬파 2회' },
+            { day: '6일차 (화 12/29)', goal: 'Lv.278 43.3%', tasks: '사냥 1시간 → 전 지역 일퀘 + 도원경 몬파 2회' },
+            { day: '7일차 (수 12/30)', goal: 'Lv.278 75.3%', tasks: '사냥 1시간 → 에픽 던전(앵글러 컴퍼니 추보 1단계) → 전 지역 일퀘 + 도원경 몬파 2회' }
+          ],
+          upgrades: [
+            { name: '1티어 이벤링 1개 추가 (메획 20%)', cost: '교역주화', desc: '화이트 아르크스 보상 수령 → 전용 레잠 + 명큐 메획 20%' },
+            { name: '아케인 심볼 전 지역 16Lv', cost: '약 3.84억', desc: '어센틱 심볼은 메소 압박으로 2주차 보류' },
+            { name: '여제의 축복 30Lv 달성 (필수 내실)', cost: '0억', desc: '시그너스 101Lv → 황금 딸기 농장 1개(150Lv) → 나인하트 고귀한 정신 퀘' },
+            { name: '분자벨 · 가엔링 15% 깡통 + 17성권', cost: '4~9억', desc: '4억대 15% 깡통 구매(5억대 패스) → 17성권 + 놀긍혼 떡작 + 벨트 100급+' },
+            { name: '임시 보조무기 (공/마 9%) 구매', cost: '1억 이내', desc: '본 보조는 가격 안정화 관망 후 구매' },
+            { name: '유니크 엠블렘 잠재작', cost: '코인샵', desc: '에에잠 + 실버큐브 윗잠 9% + 브론즈 에디 6% (미트라 구매 시 에에잠은 하트에)' },
+            { name: '페어리 하트 매지컬 1일 1작 & 유잠', cost: '약 4.2억', desc: '미라클 시 메소 레전(11.56억) 후 메멘토 골드 21% / 전엔 실버 9%' },
+            { name: '장비 제작 명장작 (크뎀 5%)', cost: '시세별', desc: '고급 무기 제련 도핑 확보 ([명장작] 탭 계산기 활용)' }
+          ],
+          bosses: ['카블퀸', '하드 매그', '카벨룸', '카파풀', '노멀 루시드', '하드 스우', '하드 데미안', '노멀 진 힐라', '하드 윌', '카오스 더스크', '하드 듄켈', '카오스 가엔슬', '노멀 힐데', '검은 마법사(3~4인)']
+        }
+      ],
+      challenger: [
+        {
+          id: 'w1',
+          title: '1주차 (12/17 ~ 12/23)',
+          summary: '목표 Lv.276~282 · 초기 자금 300억 · 쌍레 5줄 보조 · 하드 진 힐라 솔격',
+          videoUrl: 'https://www.youtube.com/watch?v=4Oeew0rcJOU',
+          notice: '챌린저 컷: Lv.285+(목표 290) + 노멀 대적자 + 익스트림 힐데 솔격 (환산 6.3~6.5만 / 총 견적 1,000억+). 모든 패스 + 모멘텀 패스 2종 필수.',
+          days: [
+            { day: '일반 4소재 (실버)', goal: 'Lv.276+', tasks: '4소재 + 리조트 1.5h/주 · 1주차 에메랄드 39,900점 · 4주차 목 285Lv / 12주차 290Lv' },
+            { day: '블랙 2소재 (직장인)', goal: 'Lv.282', tasks: '2소재 + 리조트 20h/주 · 1주차 사파이어 47,400점 · 2주차 토 285Lv / 9주차 290Lv' },
+            { day: '블랙 4소재', goal: 'Lv.282 20%', tasks: '4소재 + 리조트 평균 12h/일 · 2주차 금 285Lv / 8주차 290Lv' },
+            { day: '블랙 10소재 (메제)', goal: 'Lv.282 50%', tasks: '10소재 + 리조트 균등 소진 · 2주차 목 0시 285Lv / 7주차 290Lv' }
+          ],
+          upgrades: [
+            { name: '쌍레 5줄 보조무기 최우선 구매', cost: '시세별', desc: '초기 자금 300억 기준 보조 우선 확보 후 미트라/마도서 탐색' },
+            { name: '아케인 심볼 15~16Lv (어센틱 대기)', cost: '약 5억', desc: '어센틱 선택권은 아르테리아/카르시온용으로 보관' },
+            { name: '페어리 하트 매지컬 완작 + 유2/에2', cost: '약 6억', desc: '명장작 진행 & 기운 50~60개 기준 헥사 투자' }
+          ],
+          bosses: ['하드 스우', '하드 데미안', '하드 루시드', '하드 윌', '카오스 더스크', '하드 듄켈', '하드 진 힐라']
+        },
+        {
+          id: 'w2',
+          title: '2주차 (12/24 ~ 12/30)',
+          summary: '목표 환산 3.3만 · 마스터 71,400점(실버 68,400) · 해방 4,620점(3주차 확정 해방)',
+          videoUrl: 'https://www.youtube.com/watch?v=waOCjhizAUQ',
+          notice: '미라클 타임 대비 5단계 탐색: ① 칠흑 18성 완제 vs 깡통 별값 비교 → ② 여명/보장 22성 쌍레 → ③ 여명/보장 21~22성 27% → ④ 여명 27% 깡통. 현재는 여명 21~22성 가성비 우세.',
+          hasChallengerSim: true,
+          days: [
+            { day: 'MVP 실버 (추천 4소재)', goal: 'Lv.280 51%', tasks: '5소재부터 경쿠 부족 발생 → 4소재 최적 (3/5 290Lv 도달, 2주차 68,400점 다이아)' },
+            { day: 'MVP 레드 (추천 2~4소재)', goal: 'Lv.282 6.6~15.5%', tasks: '2소재 시 2/24 290Lv, 4소재 시 2/18 290Lv (2주차 71,400점 마스터)' },
+            { day: 'MVP 블랙 (추천 2~4소재)', goal: 'Lv.282 39.4~49%', tasks: '2소재 시 2/18 290Lv, 4소재 시 2/12 290Lv (2주차 71,400점 마스터)' }
+          ],
+          upgrades: [
+            { name: '아케인 심볼 전 지역 18Lv', cost: '약 5억', desc: '5차 쓸만한 스킬 외 만렙, 6차 조각 600개 + 사냥량별 기운 투자' },
+            { name: '미트라 에디 레전 2줄(21%) 최우선', cost: '시세별', desc: '윗잠은 골드큐브 짬통으로 3줄 노리기' },
+            { name: '시드링 리레 4 / 컨티 4 미리 구매', cost: '시세별', desc: '가격 상승 전 2주차 선구매 강력 추천' },
+            { name: '페어리 하트 레전 2줄 + 프펫공 완작', cost: '11.56억+', desc: '미라클 메소 등업(11.56억) 또는 카레잠 선택, 펫장비 스크롤 우선' }
+          ],
+          bosses: ['하드 스우', '하드 데미안', '하드 루시드', '하드 윌', '카오스 더스크', '하드 듄켈', '카오스 가엔슬', '하드 진 힐라', '노멀 세렌', '이지 칼로스', '노멀 힐데', '하드 검은 마법사(솔격)']
+        }
+      ]
+    };
+
+    const DEFAULT_GEAR = {
+      gm: [
+        { slot: '방어구', target: '도전자 방어구 세트', star: '22성 (아베)', pot: '기본 지급', tip: '아이템 버닝 6~8주차 자동 완성', note: '진행 중', status: '진행중' },
+        { slot: '무기', target: '제네시스 해방 무기', star: '해방 22성', pot: '레전 3줄 / 에디 레전 1줄(12%)', tip: '2추 보공 12%급 · 소울 공/마 3% · 미라클 등업', note: '해방 진행 중', status: '진행중' },
+        { slot: '보조무기', target: '직업 보조무기', star: '-', pot: '레전 3줄 / 에디 유닉 15%', tip: '레유 5줄 기준 (2주차엔 공/마 9% 임시 보조)', note: '임시 보조 예정', status: '미보유' },
+        { slot: '엠블렘', target: '일반 엠블렘 (or 미트라)', star: '-', pot: '레전 2줄 / 에디 에픽 6%', tip: '미라클 등업 + 메멘토 골드 33회 / 에에잠+브론즈 17회', note: '유니크 엠블렘 작업', status: '진행중' },
+        { slot: '벨트', target: '분자벨 (or 골클벨)', star: '18성 (샤타)', pot: '유닉 15~18% / 에디 2줄', tip: '윗잠 깡통 구매 추천 · 프악공 4작 · 110급+', note: '2주차 15% + 17성권', status: '미보유' },
+        { slot: '얼굴장식', target: '트와일라이트 마크', star: '18성 (샤타)', pot: '유닉 15~18% / 에디 2줄', tip: '15~18% 토드템 추천 · 프악공 4작 · 106급+', note: '', status: '미보유' },
+        { slot: '눈장식', target: '파풀마 (or 블빈마)', star: '18성 (샤타)', pot: '유닉 15% / 에디 2줄', tip: '유잠 + 메멘토 실버 · 프악공 6작 · 106급+', note: '17성 파풀마+카유잠 보유', status: '진행중' },
+        { slot: '펜던트 1', target: '데이브레이크 펜던트', star: '18성 (샤타)', pot: '유닉 15% / 에디 2줄', tip: '토드템 구매 or 유잠 직작 · 프악공 6작 · 106급+', note: '', status: '미보유' },
+        { slot: '펜던트 2', target: '도미네이터 펜던트', star: '17성권→18성(파방)', pot: '유닉 15% / 에디 2줄', tip: '아카이럼 파편작(무료 프악공급) · 106급+', note: '', status: '미보유' },
+        { slot: '귀고리', target: '에스텔라 이어링', star: '17성권→18성', pot: '유닉 15% / 에디 2줄', tip: '유잠 + 메멘토 실버 · 프악공 7작 · 110급+', note: '', status: '미보유' },
+        { slot: '반지 1·2', target: '1티어 이벤트 링 2개', star: '-', pot: '레전 21% / 에디 2줄', tip: '이벤 명큐(128회) · 미라클 에디 등업(4억)', note: '2개 레전 완료', status: '완료' },
+        { slot: '반지 3', target: '여명의 가디언 엔젤 링', star: '17성권→18성', pot: '유닉 15% / 에디 2줄', tip: '유잠 + 에에잠 · 프악공 작 · 샤타 17→18', note: '2주차 세팅 예정', status: '미보유' },
+        { slot: '반지 4', target: '시드링 (리레 4 / 컨티 4)', star: '-', pot: 'Lv. 4', tip: '초반일수록 저렴하므로 빠른 구매 권장', note: '', status: '미보유' },
+        { slot: '하트', target: '플라즈마 하트 (페어리)', star: '17성권→18성(파방필수)', pot: '레전 21% / 에디 2줄', tip: '파방 절대 해제 금지! 미라클 등업(11.56억) · 매지컬 10작', note: '골드 달성 페어리', status: '미보유' },
+        { slot: '포켓', target: '핑크빛 성배', star: '-', pot: '-', tip: '추옵 120급 이상 준비', note: '', status: '미보유' },
+        { slot: '심볼', target: '아케인 & 어센틱 심볼', star: '-', pot: '아케인 올 20 / 어센틱 877665', tip: '아케인 20억 + 어센틱 42.8억 (최고 가성비)', note: '2주차 아케인 16Lv', status: '진행중' },
+        { slot: '헥사/내실', target: '6차 헥사 & 아티팩트', star: '-', pot: '조각 7,000~7,200 / 아티 32Lv', tip: '프펫공 120+ · 여제의 축복 30 · 명장작 크뎀 5%', note: '', status: '진행중' }
+      ],
+      challenger: [
+        { slot: '방어구', target: '도전자 22성 (+선택 에테 장갑)', star: '22성 / 장갑 18성', pot: '에테 장갑: 쌍크 / 에디 2줄', tip: '장갑 150급·놀1+주흔15% 착용 시 칠흑 3~6% 절감 가능', note: '', status: '진행중' },
+        { slot: '무기', target: '쌍레 제네시스 해방 무기', star: '해방 22성', pot: '타협 없는 3줄 / 에디 레전 2줄(21%)', tip: '2추 보공 12%급 · 공/마 3% 소울 · 화에큐 204회급', note: '', status: '진행중' },
+        { slot: '보조무기', target: '쌍레 5줄 보조무기', star: '-', pot: '레전 3줄 / 에디 레전 2줄', tip: '1주차 최우선 구매 권장', note: '', status: '미보유' },
+        { slot: '엠블렘', target: '쌍레 5줄 미트라의 분노', star: '-', pot: '마/공 42% + 방무 30% 추천', tip: '에디 2줄 완성 매물 구매 후 윗잠 골큐 짬통 전략', note: '', status: '미보유' },
+        { slot: '벨트', target: '몽환의 벨트 (칠흑)', star: '18성 (샤타 35억)', pot: '레전 21~27% / 에디 2줄', tip: '놀1작 + 프악공 3작 · 검환불 150개급 추옵', note: '', status: '미보유' },
+        { slot: '얼굴장식', target: '루즈 컨트롤 머신 마크', star: '17성권→18성(9.2억)', pot: '레전 21~27% / 에디 2줄', tip: '놀1작 + 프악공 5작 · 검환불 150개급 추옵', note: '', status: '미보유' },
+        { slot: '눈장식', target: '마력이 깃든 안대', star: '17성권→18성(11.5억)', pot: '레전 21~27% / 에디 2줄', tip: '놀1작 + 프악공 완작 · 검환불 150개급 추옵', note: '', status: '미보유' },
+        { slot: '펜던트 1', target: '고통의 근원 (칠흑)', star: '17성권→18성(파방 11.5억)', pot: '레전 21~27% / 에디 2줄', tip: '17성 강화권 최고 효율 부위 · 놀1+프악공 완작', note: '', status: '미보유' },
+        { slot: '펜던트 2', target: '데이브레이크 펜던트', star: '21성 (샤타 33.2억)', pot: '레전 27% 고정 / 에디 2줄', tip: '놀1+프악공 · 120중반급 추옵 · 직접/대장장 추천', note: '', status: '미보유' },
+        { slot: '귀고리', target: '커맨더 포스 이어링', star: '18성 (샤타 23.4억)', pot: '레전 21~27% / 에디 2줄', tip: '칠흑 세트 옵션 확보 (vs 21성 에스텔라 시세 비교)', note: '', status: '미보유' },
+        { slot: '반지 1', target: '마이스터링', star: '21성 (샤타 34억)', pot: '레전 27% / 에디 2줄', tip: '이벤링 졸업 · 놀1+프악공 1작 · 직접/대장장 추천', note: '', status: '미보유' },
+        { slot: '반지 2', target: '여명의 가디언 엔젤 링', star: '21성 (샤타 49억)', pot: '레전 27% / 에디 2줄', tip: '놀1+프악공 2작 · 여명 2셋 핵심', note: '', status: '미보유' },
+        { slot: '반지 3', target: '거대한 공포 (칠흑)', star: '18성 (샤타 34억)', pot: '레전 21~27% / 에디 2줄', tip: '놀1+프악공 완작 · 칠흑 코어 반지', note: '', status: '미보유' },
+        { slot: '반지 4', target: '리레 4렙 + 컨티 4렙', star: '-', pot: 'Lv. 4 완비', tip: '2주차 가격 상승 전 선구매 권장', note: '', status: '미보유' },
+        { slot: '하트/포켓', target: '플라즈마 18성 + 마도서', star: '하트 18성(파방필수)', pot: '하트 레전 21% / 마도서 130~150급', tip: '마도서 1%당 5억 이하 가성비 구매', note: '', status: '미보유' },
+        { slot: '심볼', target: '아케인 올 20 + 어센틱 풀투자', star: '-', pot: '아케인 20억 + 어센틱 약 100억', tip: '어센틱 쌓이는 대로 전부 업그레이드', note: '', status: '진행중' },
+        { slot: '헥사/내실', target: '조각 8,500~9,000 + 아티 32Lv', star: '-', pot: '영석펫 프펫공 / 부티크 칭호 선택', tip: '익스트림 힐데 컷 6.3~6.5만 (Lv.290 플랫뻥 목표)', note: '', status: '진행중' }
+      ]
+    };
+
+    const CRAFT_STAGES = [
+      { id: 'c1', label: 'Lv.1 → 4', item: '석궁/활 좋은 화살 (오팔 or 은괴)', count: 12, fatigue: 60, tuition: 80000 },
+      { id: 'c2', label: 'Lv.4 → 7', item: '석궁/활 강한 화살 (청동 or 아다만티움)', count: 37, fatigue: 185, tuition: 260000 },
+      { id: 'c3', label: 'Lv.7 → 10', item: '석궁/활 날카로운 화살 (아쿠아마린 or 다이아몬드)', count: 77, fatigue: 385, tuition: 575000 },
+      { id: 'c4', label: 'Lv.10 → 장인', item: '타임리스 카바티나/론타노 (흑수정 or 어둠의 크리스탈)', count: 33, fatigue: 330, tuition: 1000000 },
+      { id: 'c5', label: '장인 → 명장', item: '마법의 숫돌 (최아결 · 뒤시정 · 상주정)', count: 31, fatigue: 310, tuition: 0 }
+    ];
+
+    const CRAFT_MATERIALS = [
+      { id: 'm1', name: '오팔 또는 은괴 (가공품)', req: 12, defaultPrice: 0 },
+      { id: 'm2', name: '청동 또는 아다만티움 (가공품)', req: 37, defaultPrice: 0 },
+      { id: 'm3', name: '아쿠아마린 또는 다이아몬드 (가공품)', req: 77, defaultPrice: 0 },
+      { id: 'm4', name: '흑수정 또는 어둠의 크리스탈 (가공품)', req: 66, defaultPrice: 0 },
+      { id: 'm5', name: '고급 연마제 (NPC 맹스 5,000 고정)', req: 33, defaultPrice: 5000 },
+      { id: 'm6', name: '시간의 돌', req: 33, defaultPrice: 0 },
+      { id: 'm7', name: '상급 아이템 결정', req: 66, defaultPrice: 0 },
+      { id: 'm8', name: '최상급 아이템 결정', req: 310, defaultPrice: 0 },
+      { id: 'm9', name: '뒤틀린 시간의 정수', req: 310, defaultPrice: 0 },
+      { id: 'm10', name: '상급 주문의 정수', req: 310, defaultPrice: 0 }
+    ];
+
+    // Challenger 2주차 MVP x 소재 시뮬레이터 데이터
+    const CH_SIM_DATA = {
+      silver: {
+        label: 'MVP 실버 (리조트 1.5h/주)',
+        rows: {
+          1: { w2: 'Lv.280 35.8%', d290: '체인지 버닝 필요', tip: '1소재로는 290 미달 (2월 이벤트 대기)' },
+          2: { w2: 'Lv.280 40.0%', d290: '3월 17일 (막날)', tip: '체인지 버닝 없이 290 턱걸이 가능' },
+          3: { w2: 'Lv.280 46.3%', d290: '3월 11일', tip: '2소재 대비 6일 단축' },
+          4: { w2: 'Lv.280 51.0%', d290: '3월 5일', tip: '★ 실버 최고 효율 추천 라인 (경쿠 안정)' },
+          5: { w2: 'Lv.280 55.3%', d290: '3월 4일', tip: '무릉 등 추가 경쿠 없으면 경쿠 부족 시작' },
+          7: { w2: 'Lv.280 63.0%', d290: '3월 4일', tip: '경쿠 고갈로 사냥 효율 급감' },
+          10: { w2: 'Lv.280 74.4%', d290: '2월 25일', tip: '경쿠 상시 부족 (비추천)' }
+        }
+      },
+      red: {
+        label: 'MVP 레드 (리조트 12h/주)',
+        rows: {
+          1: { w2: 'Lv.282 0.0%', d290: '2월 26일', tip: '가볍게 1소재만 해도 2월 내 290 달성' },
+          2: { w2: 'Lv.282 6.6%', d290: '2월 24일', tip: '★ 레드 직장인 추천 밸런스 라인' },
+          3: { w2: 'Lv.282 11.3%', d290: '2월 19일', tip: '안정적인 2월 중순 290 도달' },
+          4: { w2: 'Lv.282 15.5%', d290: '2월 18일', tip: '여유로운 290 달성 루트' },
+          5: { w2: 'Lv.282 19.0%', d290: '2월 18일', tip: '소재 대비 단축 폭 완만' },
+          7: { w2: 'Lv.282 26.0%', d290: '2월 16일', tip: '레드 경쿠 효율 한계선' },
+          10: { w2: 'Lv.282 36.0%', d290: '2월 11일', tip: '메제 10소재 (경쿠 부족 주의)' }
+        }
+      },
+      black: {
+        label: 'MVP 블랙 (리조트 20h/주)',
+        rows: {
+          1: { w2: 'Lv.282 32.9%', d290: '2월 19일', tip: '1소재만 해도 2월 중순 290 달성' },
+          2: { w2: 'Lv.282 39.4%', d290: '2월 18일', tip: '★ 블랙 가성비 1순위 추천' },
+          3: { w2: 'Lv.282 44.6%', d290: '2월 15일', tip: '빠른 290 도달' },
+          4: { w2: 'Lv.282 49.0%', d290: '2월 12일', tip: '2월 초중순 290 도달' },
+          5: { w2: 'Lv.282 53.9%', d290: '2월 11일', tip: '쾌속 성장 구간' },
+          7: { w2: 'Lv.282 62.0%', d290: '2월 8일', tip: '블랙 경쿠 효율 한계선' },
+          10: { w2: 'Lv.282 72.7%', d290: '2월 6일', tip: '최속 290 돌파 루트' }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'chall_s5_tracker_v2_state';
+    const PERSONAL_KEY_STORAGE = 'chall_s5_personal_nexon_key';
+    let hasServerApiKey = false;
+    let currentTab = 'tasks';
+    let currentWeekIdx = { gm: 1, challenger: 1 }; // Default to Week 2
+    let chSimMvp = 'silver';
+    let chSimSojae = 4;
+
+    function createDefaultState() {
+      const matState = {};
+      CRAFT_MATERIALS.forEach(m => { matState[m.id] = { owned: 0, price: m.defaultPrice }; });
+      return {
+        track: 'gm',
+        heroCollapsed: false,
+        profile: {
+          name: '미우라산류',
+          world: '챌린저스',
+          job: '루미너스',
+          level: 276,
+          exp: 1698550366534,
+          expPct: 13.572,
+          burning: true,
+          points: 13300,
+          scouter: 0,
+          guild: '',
+          image: '',
+          combatPower: 0,
+          lastSync: '',
+          apiSnapshot: null
+        },
+        resources: [
+          { id: 'meso', name: '보유 메소', val: 10, unit: '억', color: 'text-amber-300' },
+          { id: 'sol', name: '솔 에르다', val: 0, unit: '개', color: 'text-cyan-300' },
+          { id: 'frag', name: '솔 에르다 조각', val: 0, unit: '개', color: 'text-sky-300' },
+          { id: 'challCoin', name: '챌린저스 코인', val: 0, unit: '개', color: 'text-emerald-300' },
+          { id: 'tradeCoin', name: '교역 주화', val: 0, unit: '개', color: 'text-yellow-300' },
+          { id: 'bossCoin', name: '보스 코인', val: 0, unit: '개', color: 'text-rose-300' },
+          { id: 'mp', name: '메이플포인트', val: 0, unit: 'P', color: 'text-indigo-300' },
+          { id: 'advCoin', name: '대적자 코인', val: 0, unit: '개', color: 'text-purple-300' }
+        ],
+        tasks: {
+          daily: [
+            { id: 'd1', text: '전 지역 일일 퀘스트 (276Lv 이후 도원경 포함)', done: false },
+            { id: 'd2', text: '무료 몬스터파크 2회 (276Lv 이후 도원경 몬파)', done: false },
+            { id: 'd3', text: '일일 보스 결정석 비싼 순 11개 판매 (수요일 12개)', done: false },
+            { id: 'd4', text: '에르다의 부탁 일일 퀘스트 완료', done: false },
+            { id: 'd5', text: '사냥 루틴 (익골·정펜·홀심·야누스·룬 4회·저금통)', done: false }
+          ],
+          weekly: [
+            { id: 'w1', text: '주간 보스 12마리 격파', done: false },
+            { id: 'w2', text: '시즌 보스 힐데 (노멀/하드) 격파', done: false },
+            { id: 'w3', text: '에픽 던전 (앵글러 컴퍼니 · 경험치 추보 1단계 권장)', done: false },
+            { id: 'w4', text: '솔 에르다 광산 4회 (기운 6개 / 조각 200개)', done: false },
+            { id: 'w5', text: '사막의 함박눈 5시간 잠수 보상 (기운 1.5개)', done: false },
+            { id: 'w6', text: '일요일 익스트림 몬스터파크(익몬) 클리어', done: false },
+            { id: 'w7', text: '챌린저스 서플라이 정산 (매주 목요일 0시)', done: false },
+            { id: 'w8', text: '길드 지하수로 & 플래그 레이스 참여', done: false }
+          ],
+          monthly: [
+            { id: 'm1', text: '월간 보스 검은 마법사 격파 (어둠의 흔적 600 / 패스 1,800 + 결정석)', done: false }
+          ]
+        },
+        guides: JSON.parse(JSON.stringify(DEFAULT_GUIDES)),
+        guideChecks: {},
+        huntingLogs: [],
+        boss: {
+          mode: 'challengers',
+          activeMainChar: '본캐 (썬콜)',
+          challengers: { weekly: {}, special: {}, daily: {}, dailyDays: 7 },
+          mainChars: {
+            '본캐 (썬콜)': { weekly: {}, special: {}, daily: {}, dailyDays: 0 }
+          }
+        },
+        liberation: {
+          traces: 270,
+          passOn: true,
+          plusPremOn: true,
+          bosses: {
+            lotus: { checked: true, diffIdx: 1, party: 1 },
+            damien: { checked: true, diffIdx: 1, party: 1 },
+            lucid: { checked: true, diffIdx: 1, party: 1 },
+            will: { checked: true, diffIdx: 2, party: 1 },
+            dusk: { checked: true, diffIdx: 1, party: 1 },
+            vhilla: { checked: true, diffIdx: 0, party: 1 },
+            dunkel: { checked: true, diffIdx: 1, party: 1 },
+            bm: { checked: true, diffIdx: 0, party: 4 }
+          },
+          plusDone: {}
+        },
+        gear: JSON.parse(JSON.stringify(DEFAULT_GEAR)),
+        craft: {
+          stagesDone: {},
+          materials: matState,
+          whetstonePrice: 0
+        },
+        memo: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          tasks: { ...def.tasks, ...(parsed.tasks || {}) },
+          guides: { gm: parsed.guides?.gm?.length ? parsed.guides.gm : def.guides.gm, challenger: parsed.guides?.challenger?.length ? parsed.guides.challenger : def.guides.challenger },
+          boss: { ...def.boss, ...(parsed.boss || {}) },
+          liberation: { ...def.liberation, ...(parsed.liberation || {}) },
+          gear: { gm: parsed.gear?.gm?.length ? parsed.gear.gm : def.gear.gm, challenger: parsed.gear?.challenger?.length ? parsed.gear.challenger : def.gear.challenger },
+          craft: { ...def.craft, ...(parsed.craft || {}), materials: { ...def.craft.materials, ...(parsed.craft?.materials || {}) } }
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg, type = 'ok') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const color = type === 'err' ? 'bg-red-950/95 border-red-600 text-red-100' : 'bg-gray-900/95 border-emerald-500/70 text-white';
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold ${color}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    // =========================================================================
+    // 4. NEXON OPEN API PROXY INTEGRATION (NO API KEY NEEDED FOR VISITORS!)
+    // =========================================================================
+    async function checkServerApiHealth() {
+      const pill = document.getElementById('serverStatusPill');
+      const modalBox = document.getElementById('apiModalStatusBox');
+      try {
+        const res = await fetch('/api/health');
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        hasServerApiKey = Boolean(data.hasServerKey);
+        if (hasServerApiKey) {
+          pill.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 font-bold';
+          pill.textContent = '🟢 실시간 조회 ON';
+          modalBox.innerHTML = `<div class="text-emerald-300 font-bold">🟢 Cloudflare 서버 API 키(NEXON_API_KEY)가 정상 연결되어 있습니다!</div><p class="text-gray-400">이제 방문자 누구나 상단 검색창에 닉네임만 입력하면 즉시 최신 정보를 조회할 수 있습니다.</p>`;
+        } else {
+          pill.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-700/60 font-bold';
+          pill.textContent = '🟡 키 등록 필요';
+          modalBox.innerHTML = `<div class="text-amber-300 font-bold">🟡 서버 프록시는 작동 중이나 NEXON_API_KEY 시크릿이 아직 비어 있습니다.</div><p class="text-gray-400">Cloudflare 대시보드 → 설정 → 변수 및 시크릿에 <code class="text-cyan-300">NEXON_API_KEY</code>를 등록하거나, 아래에 임시 개인 키를 입력해 테스트할 수 있습니다.</p>`;
+        }
+      } catch {
+        hasServerApiKey = false;
+        pill.className = 'text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700';
+        pill.textContent = '로컬 모드';
+        modalBox.innerHTML = `<div class="text-gray-300 font-bold">로컬 파일(또는 정적 미리보기)로 실행 중입니다.</div><p class="text-gray-400">Cloudflare Workers에 배포 후 <code class="text-cyan-300">NEXON_API_KEY</code>를 등록하면 키 없이 닉네임 검색이 작동합니다.</p>`;
+      }
+    }
+
+    async function searchNickname(rawName) {
+      const name = String(rawName || '').trim();
+      if (!name) {
+        showToast('조회할 캐릭터 닉네임을 입력해 주세요!', 'err');
+        return;
+      }
+      const btn = document.getElementById('topSearchBtn');
+      const refreshBtn = document.getElementById('btnRefreshChar');
+      const origText = btn.textContent;
+      btn.textContent = '조회중...';
+      btn.disabled = true;
+      if (refreshBtn) refreshBtn.textContent = '⏳';
+
+      try {
+        const headers = {};
+        const personalKey = (localStorage.getItem(PERSONAL_KEY_STORAGE) || '').trim();
+        if (personalKey) headers['x-user-nexon-key'] = personalKey;
+
+        const res = await fetch(`/api/character?name=${encodeURIComponent(name)}`, { headers });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          if (data.code === 'MISSING_API_KEY') openModal('apiModal');
+          throw new Error(data.error || '캐릭터 조회에 실패했습니다.');
+        }
+
+        const b = data.basic;
+        state.profile.name = b.name;
+        state.profile.world = b.world;
+        state.profile.job = b.className;
+        state.profile.level = b.level || state.profile.level;
+        const req = getReqExp(state.profile.level);
+        state.profile.exp = b.exp || Math.round(req * ((b.expRate || 0) / 100));
+        state.profile.expPct = Number((b.expRate || ((state.profile.exp / req) * 100)).toFixed(3));
+        state.profile.guild = b.guild || '';
+        state.profile.image = b.image || '';
+        state.profile.combatPower = data.stats?.combatPower || 0;
+        state.profile.lastSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        state.profile.apiSnapshot = {
+          stats: data.stats,
+          symbols: data.symbols || [],
+          hexaCores: data.hexaCores || [],
+          items: data.items || []
+        };
+
+        // Update search input & save
+        document.getElementById('topNickInput').value = b.name;
+        saveState();
+        renderAll();
+        showToast(`✅ [${b.world}] ${b.name} (Lv.${b.level} ${b.expPct}%) 최신 정보 동기화 완료!`);
+      } catch (err) {
+        showToast(err.message || '조회 중 오류가 발생했습니다.', 'err');
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+        if (refreshBtn) refreshBtn.textContent = '🔄 갱신';
+      }
+    }
+
+    function refreshCurrentCharacter() {
+      const nick = state.profile.name || document.getElementById('topNickInput').value;
+      searchNickname(nick);
+    }
+
+    function savePersonalApiKey() {
+      const val = document.getElementById('personalApiKeyInput').value.trim();
+      localStorage.setItem(PERSONAL_KEY_STORAGE, val);
+      closeModal('apiModal');
+      showToast(val ? '임시 개인 API 키가 저장되었습니다.' : '개인 키가 비워졌습니다 (서버 키 사용).');
+    }
+
+    function clearPersonalApiKey() {
+      localStorage.removeItem(PERSONAL_KEY_STORAGE);
+      document.getElementById('personalApiKeyInput').value = '';
+      showToast('개인 API 키를 삭제했습니다.');
+    }
+
+    function toggleApiDetailsBody() {
+      const body = document.getElementById('apiDetailsBody');
+      const btn = document.getElementById('btnApiDetailsToggle');
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? '상세 펼치기 ▼' : '상세 접기 ▲';
+    }
+
+    // =========================================================================
+    // 5. TRACK, TABS & HERO RENDERING
+    // =========================================================================
+    function switchTrack(track) {
+      state.track = track === 'challenger' ? 'challenger' : 'gm';
+      window.location.hash = state.track;
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tabId}`);
+      if (panel) panel.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+    }
+
+    function toggleHeroBar() {
+      state.heroCollapsed = !state.heroCollapsed;
+      saveState();
+      renderHero();
+    }
+
+    function getChallengerTier(pts) {
+      if (pts >= 150000) return '👑 챌린저';
+      if (pts >= 110000) return '🏆 그랜드마스터';
+      if (pts >= 70000) return '🟣 마스터';
+      if (pts >= 50000) return '💎 다이아몬드';
+      if (pts >= 40000) return '🔷 사파이어';
+      if (pts >= 30000) return '🟢 에메랄드';
+      if (pts >= 20000) return '💠 플래티넘';
+      if (pts >= 15000) return '🥇 골드';
+      if (pts >= 10000) return '🥈 실버';
+      if (pts >= 5000) return '🥉 브론즈';
+      return '🌱 비기너';
+    }
+
+    function updateProfileField(field, val) {
+      state.profile[field] = val;
+      saveState();
+      renderHero();
+    }
+
+    function onLevelChange(val) {
+      const lv = Math.max(200, Math.min(350, parseInt(val, 10) || 260));
+      state.profile.level = lv;
+      const req = getReqExp(lv);
+      state.profile.exp = Math.round(req * (state.profile.expPct / 100));
+      saveState();
+      renderHero();
+      renderHunting();
+    }
+
+    function onPctChange(val) {
+      const pct = Math.max(0, Math.min(99.999, parseFloat(val) || 0));
+      state.profile.expPct = Number(pct.toFixed(3));
+      state.profile.exp = Math.round(getReqExp(state.profile.level) * (pct / 100));
+      saveState();
+      renderHero();
+      renderHunting();
+    }
+
+    function onActualExpChange(val) {
+      const exp = Math.max(0, parseKoreanInput(val));
+      const req = getReqExp(state.profile.level);
+      if (exp >= req) {
+        addExpWithAutoLevelUp(exp - state.profile.exp);
+        return;
+      }
+      state.profile.exp = exp;
+      state.profile.expPct = Number(((exp / req) * 100).toFixed(3));
+      saveState();
+      renderHero();
+      renderHunting();
+    }
+
+    function addExpWithAutoLevelUp(deltaExp) {
+      let lv = state.profile.level;
+      let cur = (state.profile.exp || 0) + Math.max(0, Math.round(deltaExp));
+      let leveled = 0;
+      while (lv < 350) {
+        const req = getReqExp(lv);
+        if (cur >= req) {
+          cur -= req;
+          const step = (state.profile.burning && lv >= 260 && lv < 285) ? 2 : 1;
+          lv = Math.min(350, lv + step);
+          leveled += step;
+        } else {
+          break;
+        }
+      }
+      state.profile.level = lv;
+      state.profile.exp = cur;
+      state.profile.expPct = Number(((cur / getReqExp(lv)) * 100).toFixed(3));
+      saveState();
+      renderHero();
+      renderHunting();
+      if (leveled > 0) showToast(`🎉 레벨업! Lv.${lv} (${state.profile.expPct}%) 달성!`);
+    }
+
+    function bumpExpPct(delta) {
+      const req = getReqExp(state.profile.level);
+      addExpWithAutoLevelUp(req * (delta / 100));
+    }
+
+    function levelUpManual() {
+      const step = (state.profile.burning && state.profile.level >= 260 && state.profile.level < 285) ? 2 : 1;
+      state.profile.level = Math.min(350, state.profile.level + step);
+      state.profile.exp = 0;
+      state.profile.expPct = 0;
+      saveState();
+      renderHero();
+      renderHunting();
+      showToast(`⬆️ Lv.${state.profile.level} 달성!`);
+    }
+
+    function toggleBurning() {
+      state.profile.burning = !state.profile.burning;
+      saveState();
+      renderHero();
+      renderHunting();
+    }
+
+    function renderHero() {
+      const isCH = state.track === 'challenger';
+      document.body.classList.toggle('theme-challenger', isCH);
+
+      document.getElementById('brandBadge').textContent = isCH ? 'CH' : 'GM';
+      document.getElementById('btnTrackGM').className = !isCH
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-gray-950 transition flex items-center gap-1'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-1';
+      document.getElementById('btnTrackCH').className = isCH
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-gray-950 transition flex items-center gap-1'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-400 hover:text-white transition flex items-center gap-1';
+
+      document.getElementById('trackGoalLabel').textContent = isCH
+        ? '👑 챌린저 (목표 Lv.290 · 환산 6.3~6.5만 · 익스트림 힐데)'
+        : '🏆 그랜드마스터 (목표 Lv.285 · 환산 5.17만 · 하드 힐데)';
+
+      const p = state.profile;
+      document.getElementById('tierBadge').textContent = `${getChallengerTier(p.points)} (${(p.points || 0).toLocaleString()}점)`;
+      document.getElementById('libSummaryChip').textContent = `⚔️ 어둠의 흔적 ${(state.liberation.traces || 0).toLocaleString()} / 6,500 →`;
+
+      const heroBar = document.getElementById('heroBar');
+      heroBar.classList.toggle('hidden', state.heroCollapsed);
+      document.getElementById('heroToggleBtn').textContent = state.heroCollapsed ? '▼ 펼치기' : '▲ 접기';
+
+      document.getElementById('charNameInput').value = p.name || '';
+      document.getElementById('charJobInput').value = p.job || '';
+      document.getElementById('charLevelInput').value = p.level || 260;
+      document.getElementById('charExpPctInput').value = Number(p.expPct || 0).toFixed(3);
+      document.getElementById('charActualExpInput').value = Math.round(p.exp || 0).toLocaleString();
+      const req = getReqExp(p.level);
+      document.getElementById('reqExpLabel').textContent = `/ ${formatKoreanNum(req)}`;
+      document.getElementById('heroExpBar').style.width = `${Math.min(100, Math.max(0, p.expPct || 0))}%`;
+      document.getElementById('charPointsInput').value = p.points || 0;
+      document.getElementById('charScouterInput').value = p.scouter || 0;
+
+      const worldBadge = document.getElementById('charWorldBadge');
+      if (p.world) { worldBadge.textContent = p.world; worldBadge.classList.remove('hidden'); }
+      else worldBadge.classList.add('hidden');
+
+      const avatarWrap = document.getElementById('charAvatarWrap');
+      avatarWrap.innerHTML = p.image
+        ? `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-contain scale-125" />`
+        : `<span class="text-2xl">🍁</span>`;
+
+      const guildEl = document.getElementById('charGuildText');
+      if (p.guild) { guildEl.textContent = `길드: ${p.guild}`; guildEl.classList.remove('hidden'); }
+      else guildEl.classList.add('hidden');
+
+      const powEl = document.getElementById('charPowerText');
+      if (p.combatPower > 0) { powEl.textContent = `전투력 ${formatKoreanNum(p.combatPower)}`; powEl.classList.remove('hidden'); }
+      else powEl.classList.add('hidden');
+
+      document.getElementById('charSyncTime').textContent = p.lastSync ? `최근 동기화 ${p.lastSync}` : '상단 검색창에서 닉네임 조회 가능';
+
+      const burnBtn = document.getElementById('btnBurningToggle');
+      burnBtn.textContent = p.burning ? '🔥 1+1 ON' : '🔥 1+1 OFF';
+      burnBtn.className = p.burning
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-orange-950/70 border-orange-600/70 text-orange-300'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-gray-900 border-gray-700 text-gray-500';
+
+      // Render Live API Snapshot if available
+      const drawer = document.getElementById('apiLiveDrawer');
+      if (p.apiSnapshot) {
+        drawer.classList.remove('hidden');
+        const st = p.apiSnapshot.stats || {};
+        document.getElementById('apiStatChips').innerHTML = [
+          ['전투력', formatKoreanNum(st.combatPower || 0), 'text-amber-300'],
+          ['보공 / 방무', `${st.bossDamage || 0}% / ${st.ied || 0}%`, 'text-emerald-300'],
+          ['크뎀', `${st.critDamage || 0}%`, 'text-cyan-300'],
+          ['드롭 / 메획', `${st.dropRate || 0}% / ${st.mesoRate || 0}%`, 'text-purple-300']
+        ].map(([k, v, c]) => `<div class="bg-[#0B0F19] border border-gray-800 rounded-lg p-2"><div class="text-gray-500 text-[10px]">${k}</div><div class="font-bold ${c} mt-0.5">${v}</div></div>`).join('');
+
+        const syms = p.apiSnapshot.symbols || [];
+        document.getElementById('apiSymbolsList').innerHTML = syms.length
+          ? syms.map(s => `<span class="px-2 py-0.5 rounded bg-gray-900 border border-gray-800 text-[11px] text-gray-200">${s.name.replace(/아케인심볼 : |어센틱심볼 : /g, '')} <b class="text-cyan-300">Lv.${s.level}</b></span>`).join('')
+          : `<span class="text-[11px] text-gray-500">심볼 정보 없음</span>`;
+
+        const hexas = p.apiSnapshot.hexaCores || [];
+        document.getElementById('apiHexaList').innerHTML = hexas.length
+          ? hexas.map(h => `<span class="px-2 py-0.5 rounded bg-indigo-950/50 border border-indigo-800/50 text-[11px] text-indigo-200">${h.name} <b class="text-amber-300">Lv.${h.level}</b></span>`).join('')
+          : `<span class="text-[11px] text-gray-500">6차 코어 정보 없음</span>`;
+      } else {
+        drawer.classList.add('hidden');
+      }
+
+      // Render Resources Grid
+      document.getElementById('resourceGrid').innerHTML = state.resources.map((r, idx) => `
+        <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-2.5 flex flex-col justify-between group relative">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] text-gray-400 truncate">${r.name}</span>
+            ${idx >= 8 ? `<button onclick="removeResource(${idx})" class="text-[10px] text-gray-600 hover:text-red-400">✕</button>` : ''}
+          </div>
+          <div class="flex items-baseline justify-between gap-1 mt-1">
+            <input type="number" step="${r.id === 'meso' ? '0.1' : '1'}" value="${r.val}" onchange="updateResource(${idx}, this.value)" class="bg-transparent font-mono font-bold text-sm ${r.color || 'text-white'} w-full outline-none" />
+            <span class="text-[11px] text-gray-500 shrink-0">${r.unit}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateResource(idx, val) {
+      state.resources[idx].val = parseFloat(val) || 0;
+      saveState();
+    }
+
+    function addCustomResource() {
+      const name = prompt('추가할 재화 이름을 입력하세요 (예: VIP 사우나, 블루베리 농장)');
+      if (!name || !name.trim()) return;
+      const unit = prompt('단위를 입력하세요 (예: 개, 장, 억)', '개') || '개';
+      state.resources.push({ id: 'custom_' + Date.now(), name: name.trim(), val: 0, unit, color: 'text-teal-300' });
+      saveState();
+      renderHero();
+    }
+
+    function removeResource(idx) {
+      state.resources.splice(idx, 1);
+      saveState();
+      renderHero();
+    }
+
+    // =========================================================================
+    // 6. TASKS TAB
+    // =========================================================================
+    function renderTasks() {
+      ['daily', 'weekly', 'monthly'].forEach(type => {
+        const list = state.tasks[type] || [];
+        const doneCnt = list.filter(t => t.done).length;
+        document.getElementById(`${type}Count`).textContent = `${doneCnt}/${list.length}`;
+        document.getElementById(`${type}TaskList`).innerHTML = list.map((t, i) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B0F19] border ${t.done ? 'border-emerald-800/50 opacity-60' : 'border-gray-800'} transition">
+            <label class="flex items-center gap-2.5 flex-1 cursor-pointer text-xs sm:text-sm ${t.done ? 'line-through text-gray-500' : 'text-gray-200'}">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${type}', ${i})" class="w-4 h-4 rounded accent-emerald-500" />
+              <span>${t.text}</span>
+            </label>
+            <button onclick="deleteTask('${type}', ${i})" class="text-gray-600 hover:text-red-400 text-xs px-1">✕</button>
+          </div>
+        `).join('');
+      });
+    }
+
+    function toggleTask(type, i) {
+      state.tasks[type][i].done = !state.tasks[type][i].done;
+      saveState();
+      renderTasks();
+    }
+
+    function addTask(type, inputId) {
+      const inp = document.getElementById(inputId);
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.tasks[type].push({ id: type + '_' + Date.now(), text: txt, done: false });
+      inp.value = '';
+      saveState();
+      renderTasks();
+    }
+
+    function deleteTask(type, i) {
+      state.tasks[type].splice(i, 1);
+      saveState();
+      renderTasks();
+    }
+
+    function resetTasks(type) {
+      state.tasks[type].forEach(t => t.done = false);
+      saveState();
+      renderTasks();
+      showToast('체크 상태를 초기화했습니다.');
+    }
+
+    // =========================================================================
+    // 7. WEEKLY GUIDES TAB (GM + CHALLENGER + SIMULATOR)
+    // =========================================================================
+    function renderGuides() {
+      const track = state.track;
+      const list = state.guides[track] || [];
+      if (currentWeekIdx[track] >= list.length) currentWeekIdx[track] = Math.max(0, list.length - 1);
+
+      document.getElementById('weekPills').innerHTML = list.map((g, idx) => `
+        <button onclick="selectWeek(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${idx === currentWeekIdx[track] ? 'accent-bg border-transparent' : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-white'}">${g.title}</button>
+      `).join('');
+
+      const g = list[currentWeekIdx[track]];
+      if (!g) return;
+
+      let simHtml = '';
+      if (g.hasChallengerSim) {
+        const simRow = CH_SIM_DATA[chSimMvp].rows[chSimSojae];
+        simHtml = `
+          <div class="glass-card p-4 border-amber-700/40 bg-amber-950/10 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-amber-300">🎮 챌린저 2주차 MVP × 일일 사냥 소재 시뮬레이터 (지명 2주차 기준)</h4>
+              <div class="flex gap-1 text-xs">
+                ${['silver', 'red', 'black'].map(m => `<button onclick="setChSimMvp('${m}')" class="px-2.5 py-1 rounded-lg font-bold ${chSimMvp === m ? 'bg-amber-500 text-gray-950' : 'bg-gray-900 text-gray-400 border border-gray-800'}">${m.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-gray-400 mr-1">일일 사냥량:</span>
+              ${[1, 2, 3, 4, 5, 7, 10].map(s => `<button onclick="setChSimSojae(${s})" class="px-2.5 py-1 rounded-lg font-bold ${chSimSojae === s ? 'bg-purple-600 text-white' : 'bg-gray-900 text-gray-400 border border-gray-800'}">${s}소재</button>`).join('')}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3"><div class="text-gray-400">2주차 종료 목표</div><div class="text-base font-black text-amber-300 mt-0.5">${simRow.w2}</div></div>
+              <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3"><div class="text-gray-400">예상 Lv.290 도달일</div><div class="text-base font-black text-purple-300 mt-0.5">${simRow.d290}</div></div>
+              <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3"><div class="text-gray-400">지명 코멘트</div><div class="text-xs font-semibold text-gray-200 mt-1">${simRow.tip}</div></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const dayRowsHtml = (g.days || []).map((d, idx) => {
+        const key = `${track}_${g.id}_day_${idx}`;
+        const done = !!state.guideChecks[key];
+        return `
+          <tr class="${done ? 'opacity-50 line-through' : ''}">
+            <td class="py-2.5 px-3 text-center"><input type="checkbox" ${done ? 'checked' : ''} onchange="toggleGuideCheck('${key}')" class="w-4 h-4 accent-emerald-500" /></td>
+            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${d.day}</td>
+            <td class="py-2.5 px-3 font-mono font-bold accent-text whitespace-nowrap">${d.goal}</td>
+            <td class="py-2.5 px-3 text-gray-300 leading-relaxed">${d.tasks}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const upgHtml = (g.upgrades || []).map((u, idx) => {
+        const key = `${track}_${g.id}_upg_${idx}`;
+        const done = !!state.guideChecks[key];
+        return `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#0B0F19] border ${done ? 'border-emerald-800/50 opacity-55' : 'border-gray-800'} cursor-pointer">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleGuideCheck('${key}')" class="mt-0.5 w-4 h-4 accent-emerald-500" />
+            <div class="flex-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold ${done ? 'line-through text-gray-500' : 'text-white'}">${u.name}</span>
+                <span class="px-2 py-0.5 rounded bg-gray-800 text-amber-300 font-mono text-[11px] shrink-0">${u.cost}</span>
+              </div>
+              <p class="text-gray-400 mt-1">${u.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const bossHtml = (g.bosses || []).map((b, idx) => {
+        const key = `${track}_${g.id}_boss_${idx}`;
+        const done = !!state.guideChecks[key];
+        return `
+          <button onclick="toggleGuideCheck('${key}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${done ? 'bg-emerald-950/60 border-emerald-700 text-emerald-300 line-through' : 'bg-[#0B0F19] border-gray-800 text-gray-200 hover:border-gray-600'}">
+            ${done ? '✓ ' : ''}${b}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('guideContentArea').innerHTML = `
+        <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-white">${g.title}</h3>
+            <p class="text-xs text-gray-400 mt-0.5">${g.summary}</p>
+          </div>
+          ${g.videoUrl ? `<a href="${g.videoUrl}" target="_blank" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold">▶ 지명 유튜브 영상 보기</a>` : ''}
+        </div>
+        ${g.notice ? `<div class="p-3 rounded-xl bg-cyan-950/35 border border-cyan-800/50 text-xs text-cyan-200">💡 ${g.notice}</div>` : ''}
+        ${simHtml}
+        <div class="glass-card overflow-hidden">
+          <div class="px-4 py-3 border-b border-gray-800 font-bold text-sm text-white">📆 일자별 / 루트별 경험치 일정</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-gray-900/90 text-gray-400 border-b border-gray-800">
+                <tr><th class="py-2 px-3 w-10 text-center">체크</th><th class="py-2 px-3">일차 / 루트</th><th class="py-2 px-3">목표 레벨</th><th class="py-2 px-3">상세 동선</th></tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800/70">${dayRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass-card p-4 space-y-2.5">
+            <h4 class="font-bold text-sm text-white">⚡ 이번 주 스펙업 & 내실 체크리스트</h4>
+            <div class="space-y-2">${upgHtml}</div>
+          </div>
+          <div class="lg:col-span-5 glass-card p-4 space-y-2.5">
+            <h4 class="font-bold text-sm text-white">👹 이번 주 보스 라인업 (클릭해서 격파 체크)</h4>
+            <div class="flex flex-wrap gap-2">${bossHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectWeek(idx) { currentWeekIdx[state.track] = idx; renderGuides(); }
+    function toggleGuideCheck(key) { state.guideChecks[key] = !state.guideChecks[key]; saveState(); renderGuides(); }
+    function setChSimMvp(m) { chSimMvp = m; renderGuides(); }
+    function setChSimSojae(s) { chSimSojae = s; renderGuides(); }
+
+    // =========================================================================
+    // 8. HUNTING & EXP TAB
+    // =========================================================================
+    function renderHunting() {
+      const p = state.profile;
+      const req = getReqExp(p.level);
+      const rem = Math.max(0, req - (p.exp || 0));
+      const remPct = ((rem / req) * 100).toFixed(3);
+
+      document.getElementById('huntCurrentBadge').textContent = `Lv.${p.level} · ${Number(p.expPct || 0).toFixed(3)}%`;
+      document.getElementById('huntReqTitle').textContent = `Lv.${p.level} 필요 경험치 (100%)`;
+      document.getElementById('huntReqNum').textContent = req.toLocaleString();
+      document.getElementById('huntReqKor').textContent = formatKoreanNum(req);
+
+      document.getElementById('huntRemTitle').textContent = `다음 레벨(Lv.${p.level + 1})까지 남은 EXP`;
+      document.getElementById('huntRemNum').textContent = rem.toLocaleString();
+      document.getElementById('huntRemKor').textContent = `${formatKoreanNum(rem)} (${remPct}%)`;
+
+      const targetLv = Math.max(p.level + 1, Math.min(350, parseInt(document.getElementById('targetLevelInput').value, 10) || (state.track === 'challenger' ? 290 : 285)));
+      document.getElementById('targetBurningLabel').textContent = p.burning ? '까지 남은 총 EXP (🔥 1+1 적용):' : '까지 남은 총 EXP (일반):';
+      let totalToTarget = rem;
+      let curLv = p.level + ((p.burning && p.level >= 260 && p.level < 285) ? 2 : 1);
+      while (curLv < targetLv) {
+        totalToTarget += getReqExp(curLv);
+        curLv += (p.burning && curLv >= 260 && curLv < 285) ? 2 : 1;
+      }
+      document.getElementById('targetExpRemain').textContent = formatKoreanNum(totalToTarget);
+      document.getElementById('convLevelLabel').textContent = `Lv.${p.level} 기준 환산 퍼센트`;
+      updateExpConverter();
+
+      // KPI Cards (Today / 7d / All)
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const logDateEl = document.getElementById('logDate');
+      if (!logDateEl.value) logDateEl.value = todayStr;
+      const nowMs = Date.now();
+
+      const calcScope = (filterFn) => {
+        const arr = (state.huntingLogs || []).filter(filterFn);
+        const mins = arr.reduce((a, b) => a + (b.minutes || 0), 0);
+        const meso = arr.reduce((a, b) => a + (b.meso || 0), 0);
+        const exp = arr.reduce((a, b) => a + (b.exp || 0), 0);
+        const hrs = mins / 60;
+        const mPerH = hrs > 0 ? meso / hrs : 0;
+        const pctPerH = hrs > 0 ? ((exp / req) * 100) / hrs : 0;
+        return { mins, hrs: hrs.toFixed(1), meso, exp, mPerH, pctPerH: pctPerH.toFixed(2) };
+      };
+
+      const kpis = [
+        ['오늘 사냥', calcScope(l => l.date === todayStr)],
+        ['최근 7일 사냥', calcScope(l => (nowMs - new Date(l.date).getTime()) <= 7 * 86400000)],
+        ['전체 누적 사냥', calcScope(() => true)]
+      ];
+      document.getElementById('huntKpiCards').innerHTML = kpis.map(([title, d]) => `
+        <div class="glass-card p-3.5 space-y-2">
+          <div class="flex justify-between text-xs"><span class="font-bold text-cyan-300">${title}</span><span class="text-gray-400">${d.hrs}시간 (${d.mins}분)</span></div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-[#0B0F19] rounded-lg p-2 border border-gray-800">
+              <div class="text-[10px] text-gray-500">총 사냥 메소</div>
+              <div class="font-bold text-amber-300 mt-0.5">${formatKoreanNum(d.meso)}</div>
+              <div class="text-[10px] text-gray-500">시간당 ${formatKoreanNum(d.mPerH)}</div>
+            </div>
+            <div class="bg-[#0B0F19] rounded-lg p-2 border border-gray-800">
+              <div class="text-[10px] text-gray-500">총 사냥 경험치</div>
+              <div class="font-bold text-emerald-300 mt-0.5">${formatKoreanNum(d.exp)}</div>
+              <div class="text-[10px] text-gray-500">시간당 ${d.pctPerH}%</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Log table
+      const logs = state.huntingLogs || [];
+      document.getElementById('huntLogCount').textContent = `(${logs.length}건)`;
+      document.getElementById('huntLogBody').innerHTML = logs.length
+        ? logs.map((l, idx) => `
+          <tr>
+            <td class="py-2 px-2 text-gray-400 whitespace-nowrap">${l.date}</td>
+            <td class="py-2 px-2 text-white font-semibold">${l.map || '-'}</td>
+            <td class="py-2 px-2 text-gray-300">${l.minutes}분</td>
+            <td class="py-2 px-2 text-right font-mono text-emerald-300">${formatKoreanNum(l.exp)} (${Number(l.expPct || 0).toFixed(2)}%)</td>
+            <td class="py-2 px-2 text-right font-mono text-amber-300">${formatKoreanNum(l.meso)}</td>
+            <td class="py-2 px-2 text-right text-cyan-300">${l.frag || 0}</td>
+            <td class="py-2 px-2 text-center"><button onclick="deleteHuntingLog(${idx})" class="text-gray-500 hover:text-red-400">✕</button></td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="7" class="py-6 text-center text-gray-500">아직 사냥 기록이 없습니다. 위 폼에서 첫 사냥을 기록해 보세요!</td></tr>`;
+    }
+
+    function updateExpConverter() {
+      const val = parseKoreanInput(document.getElementById('convExpInput').value);
+      const pct = (val / getReqExp(state.profile.level)) * 100;
+      document.getElementById('convPctOut').textContent = `${pct.toFixed(3)}%`;
+      document.getElementById('convRawOut').textContent = `${val.toLocaleString()} EXP`;
+    }
+
+    function applyConvertedExp() {
+      const val = parseKoreanInput(document.getElementById('convExpInput').value);
+      if (val <= 0) return showToast('반영할 경험치를 입력해 주세요.', 'err');
+      addExpWithAutoLevelUp(val);
+      document.getElementById('convExpInput').value = '';
+      updateExpConverter();
+      showToast(`✨ ${formatKoreanNum(val)} 경험치가 반영되었습니다!`);
+    }
+
+    function setHuntMinutes(m) { document.getElementById('logMinutes').value = m; }
+    function syncLogExpFromRaw() {
+      const exp = parseKoreanInput(document.getElementById('logExpRaw').value);
+      document.getElementById('logExpPct').value = exp > 0 ? ((exp / getReqExp(state.profile.level)) * 100).toFixed(3) : '';
+    }
+    function syncLogExpFromPct() {
+      const pct = parseFloat(document.getElementById('logExpPct').value) || 0;
+      document.getElementById('logExpRaw').value = pct > 0 ? Math.round(getReqExp(state.profile.level) * (pct / 100)).toLocaleString() : '';
+    }
+
+    function saveHuntingLog() {
+      const date = document.getElementById('logDate').value || new Date().toISOString().slice(0, 10);
+      const map = document.getElementById('logMap').value.trim();
+      const minutes = parseInt(document.getElementById('logMinutes').value, 10) || 60;
+      const exp = parseKoreanInput(document.getElementById('logExpRaw').value);
+      const expPct = parseFloat(document.getElementById('logExpPct').value) || ((exp / getReqExp(state.profile.level)) * 100);
+      const meso = parseKoreanInput(document.getElementById('logMeso').value);
+      const frag = parseInt(document.getElementById('logFrag').value, 10) || 0;
+
+      if (exp <= 0 && meso <= 0 && frag <= 0) return showToast('경험치나 메소 중 하나 이상을 입력해 주세요.', 'err');
+
+      state.huntingLogs.unshift({ date, map, minutes, exp, expPct, meso, frag });
+      if (document.getElementById('chkAddExp').checked && exp > 0) addExpWithAutoLevelUp(exp);
+      if (document.getElementById('chkAddMeso').checked && meso > 0) {
+        const mesoRes = state.resources.find(r => r.id === 'meso');
+        if (mesoRes) mesoRes.val = Number((Number(mesoRes.val || 0) + meso / 1e8).toFixed(2));
+      }
+      if (frag > 0) {
+        const fragRes = state.resources.find(r => r.id === 'frag');
+        if (fragRes) fragRes.val = Number(fragRes.val || 0) + frag;
+      }
+
+      document.getElementById('logExpRaw').value = '';
+      document.getElementById('logExpPct').value = '';
+      document.getElementById('logMeso').value = '';
+      document.getElementById('logFrag').value = 0;
+      saveState();
+      renderHero();
+      renderHunting();
+      showToast('🌲 사냥 기록이 저장되었습니다!');
+    }
+
+    function deleteHuntingLog(idx) { state.huntingLogs.splice(idx, 1); saveState(); renderHunting(); }
+    function clearHuntingLogs() { if (confirm('사냥 기록을 모두 삭제할까요?')) { state.huntingLogs = []; saveState(); renderHunting(); } }
+
+    // =========================================================================
+    // 9. BOSS CRYSTAL CALCULATOR
+    // =========================================================================
+    function getActiveBossBucket() {
+      if (state.boss.mode === 'challengers') return state.boss.challengers;
+      const name = state.boss.activeMainChar;
+      if (!state.boss.mainChars[name]) state.boss.mainChars[name] = { weekly: {}, special: {}, daily: {}, dailyDays: 0 };
+      return state.boss.mainChars[name];
+    }
+
+    function setBossMode(mode) { state.boss.mode = mode; saveState(); renderBosses(); }
+    function selectMainBossChar(name) { state.boss.activeMainChar = name; saveState(); renderBosses(); }
+    function addMainBossChar() {
+      const n = prompt('본섭 주보캐 이름을 입력하세요 (예: 부캐 1)');
+      if (!n || !n.trim()) return;
+      state.boss.mainChars[n.trim()] = { weekly: {}, special: {}, daily: {}, dailyDays: 0 };
+      state.boss.activeMainChar = n.trim();
+      saveState();
+      renderBosses();
+    }
+
+    function renderBosses() {
+      const isChall = state.boss.mode === 'challengers';
+      document.getElementById('btnBossModeChall').className = isChall
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold accent-bg'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-900 border border-gray-800 text-gray-400';
+      document.getElementById('btnBossModeMain').className = !isChall
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-500 text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-900 border border-gray-800 text-gray-400';
+
+      const mainBar = document.getElementById('mainCharBar');
+      mainBar.classList.toggle('hidden', isChall);
+      if (!isChall) {
+        const sel = document.getElementById('mainCharSelect');
+        sel.innerHTML = Object.keys(state.boss.mainChars).map(k => `<option value="${k}" ${k === state.boss.activeMainChar ? 'selected' : ''}>${k}</option>`).join('');
+      }
+
+      const bucket = getActiveBossBucket();
+      document.getElementById('dailyBossDays').value = bucket.dailyDays ?? 7;
+
+      // Render Weekly Grid
+      const checkedWeekly = [];
+      document.getElementById('weeklyBossGrid').innerHTML = WEEKLY_BOSSES.map(b => {
+        const st = bucket.weekly[b.id] || { checked: false, diffIdx: b.diffs.length - 1, party: 1 };
+        const diff = b.diffs[st.diffIdx] || b.diffs[0];
+        const share = Math.floor(diff.price / (st.party || 1));
+        if (st.checked) checkedWeekly.push({ id: b.id, share });
+
+        return `
+          <div class="p-2.5 rounded-xl bg-[#0B0F19] border ${st.checked ? 'border-emerald-600/70 bg-emerald-950/15' : 'border-gray-800'} flex items-center justify-between gap-2 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${st.checked ? 'checked' : ''} onchange="toggleBossItem('weekly','${b.id}')" class="w-4 h-4 accent-emerald-500 shrink-0" />
+              <div class="truncate">
+                <div class="font-bold text-white truncate">${b.name}</div>
+                <div class="text-[11px] font-mono text-amber-300">${formatKoreanNum(share)}</div>
+              </div>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <select onchange="setBossField('weekly','${b.id}','diffIdx',Number(this.value))" class="input-dark text-[11px] py-1 px-1.5">
+                ${b.diffs.map((d, i) => `<option value="${i}" ${i === st.diffIdx ? 'selected' : ''}>${d.label}</option>`).join('')}
+              </select>
+              <select onchange="setBossField('weekly','${b.id}','party',Number(this.value))" class="input-dark text-[11px] py-1 px-1">
+                ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === (st.party || 1) ? 'selected' : ''}>${n}인</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Special Bosses
+      let extraTotal = 0;
+      let extraCrystals = 0;
+      document.getElementById('specialBossList').innerHTML = SPECIAL_BOSSES.map(b => {
+        const st = bucket.special[b.id] || { checked: false, diffIdx: 0, party: b.id === 'bm' ? 4 : 1 };
+        const diff = b.diffs[st.diffIdx] || b.diffs[0];
+        const share = Math.floor(diff.price / (st.party || 1));
+        if (st.checked) { extraTotal += share; if (b.id === 'bm') extraCrystals += 1; }
+        return `
+          <div class="p-2.5 rounded-xl bg-[#0B0F19] border ${st.checked ? 'border-purple-600/70' : 'border-gray-800'} flex items-center justify-between gap-2 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${st.checked ? 'checked' : ''} onchange="toggleBossItem('special','${b.id}')" class="w-4 h-4 accent-purple-500" />
+              <div>
+                <div class="font-bold text-white">${b.name}</div>
+                <div class="text-[11px] font-mono text-cyan-300">${formatKoreanNum(share)}</div>
+              </div>
+            </label>
+            <div class="flex items-center gap-1">
+              <select onchange="setBossField('special','${b.id}','diffIdx',Number(this.value))" class="input-dark text-[11px] py-1 px-1.5">
+                ${b.diffs.map((d, i) => `<option value="${i}" ${i === st.diffIdx ? 'selected' : ''}>${d.label}</option>`).join('')}
+              </select>
+              <select onchange="setBossField('special','${b.id}','party',Number(this.value))" class="input-dark text-[11px] py-1 px-1">
+                ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === (st.party || 1) ? 'selected' : ''}>${n}인</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Daily Bosses
+      const days = Math.max(0, Math.min(7, parseInt(bucket.dailyDays ?? 7, 10)));
+      let dailyPerDay = 0;
+      let dailyCrystalPerDay = 0;
+      document.getElementById('dailyBossList').innerHTML = DAILY_BOSSES.map(d => {
+        const checked = !!bucket.daily[d.id];
+        if (checked) { dailyPerDay += d.price; dailyCrystalPerDay += (d.crystals || 1); }
+        return `
+          <label class="p-2 rounded-lg bg-[#0B0F19] border ${checked ? 'border-cyan-700/70' : 'border-gray-800'} flex items-center justify-between text-xs cursor-pointer">
+            <span class="flex items-center gap-2"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDailyBoss('${d.id}')" class="accent-cyan-500" />${d.name}</span>
+            <span class="font-mono text-[11px] text-gray-400">${formatKoreanNum(d.price)}</span>
+          </label>
+        `;
+      }).join('');
+
+      extraTotal += dailyPerDay * days;
+      const top12 = checkedWeekly.sort((a, b) => b.share - a.share).slice(0, 12);
+      const weeklyTotal = top12.reduce((s, x) => s + x.share, 0);
+      const grandTotal = weeklyTotal + extraTotal;
+      const totalCrystals = Math.min(12, checkedWeekly.length) + extraCrystals + (dailyCrystalPerDay * days);
+
+      document.getElementById('bossWeeklyTotal').textContent = `${formatKoreanNum(weeklyTotal)} 메소`;
+      document.getElementById('bossWeeklyCount').textContent = `선택 ${checkedWeekly.length}개 (상위 ${top12.length}/12개 정산)`;
+      document.getElementById('bossExtraTotal').textContent = `${formatKoreanNum(extraTotal)} 메소`;
+      document.getElementById('bossIdLimitText').textContent = `주간 ID 결정석 ${totalCrystals} / 90개${totalCrystals > 90 ? ' (⚠️ 초과!)' : ''}`;
+      document.getElementById('bossGrandTotal').textContent = `${formatKoreanNum(grandTotal)} 메소`;
+      document.getElementById('bossGrandEok').textContent = `약 ${(grandTotal / 1e8).toFixed(2)}억 메소`;
+      window._lastBossGrandTotal = grandTotal;
+    }
+
+    function toggleBossItem(kind, id) {
+      const b = getActiveBossBucket();
+      const src = kind === 'weekly' ? WEEKLY_BOSSES : SPECIAL_BOSSES;
+      const meta = src.find(x => x.id === id);
+      if (!b[kind][id]) b[kind][id] = { checked: true, diffIdx: meta.diffs.length - 1, party: id === 'bm' ? 4 : 1 };
+      else b[kind][id].checked = !b[kind][id].checked;
+      saveState();
+      renderBosses();
+    }
+
+    function setBossField(kind, id, field, val) {
+      const b = getActiveBossBucket();
+      if (!b[kind][id]) b[kind][id] = { checked: true, diffIdx: 0, party: 1 };
+      b[kind][id][field] = val;
+      saveState();
+      renderBosses();
+    }
+
+    function toggleDailyBoss(id) {
+      const b = getActiveBossBucket();
+      b.daily[id] = !b.daily[id];
+      saveState();
+      renderBosses();
+    }
+
+    function saveAndRenderBosses() {
+      const b = getActiveBossBucket();
+      b.dailyDays = parseInt(document.getElementById('dailyBossDays').value, 10) || 0;
+      saveState();
+      renderBosses();
+    }
+
+    function applyBossPreset(preset) {
+      const b = getActiveBossBucket();
+      b.weekly = {};
+      b.special = {};
+      if (preset === 'gm_w2') {
+        const list = [
+          ['bqueen', 0], ['magnus', 0], ['vellum', 0], ['pap', 0],
+          ['lucid', 1], ['lotus', 1], ['damien', 1], ['vhilla', 0],
+          ['will', 2], ['dusk', 1], ['dunkel', 1], ['gslime', 1]
+        ];
+        list.forEach(([id, diffIdx]) => b.weekly[id] = { checked: true, diffIdx, party: 1 });
+        b.special.hilde = { checked: true, diffIdx: 0, party: 1 };
+        b.special.bm = { checked: true, diffIdx: 0, party: 4 };
+      } else if (preset === 'ch_w2') {
+        const list = [
+          ['lotus', 1], ['damien', 1], ['will', 2], ['dusk', 1],
+          ['dunkel', 1], ['lucid', 2], ['gslime', 1], ['vhilla', 1],
+          ['seren', 0], ['kalos', 0]
+        ];
+        list.forEach(([id, diffIdx]) => b.weekly[id] = { checked: true, diffIdx, party: 1 });
+        b.special.hilde = { checked: true, diffIdx: 0, party: 1 };
+        b.special.bm = { checked: true, diffIdx: 0, party: 1 };
+      }
+      saveState();
+      renderBosses();
+      showToast('프리셋 보스 라인업을 적용했습니다!');
+    }
+
+    function resetBossChecks() {
+      const b = getActiveBossBucket();
+      b.weekly = {}; b.special = {}; b.daily = {};
+      saveState();
+      renderBosses();
+    }
+
+    function addBossMesoToResources() {
+      const total = window._lastBossGrandTotal || 0;
+      if (total <= 0) return showToast('먼저 격파한 보스를 체크해 주세요.', 'err');
+      const mesoRes = state.resources.find(r => r.id === 'meso');
+      if (mesoRes) {
+        mesoRes.val = Number((Number(mesoRes.val || 0) + total / 1e8).toFixed(2));
+        saveState();
+        renderHero();
+        showToast(`💰 보유 메소에 +${(total / 1e8).toFixed(2)}억 반영 완료!`);
+      }
+    }
+
+    // =========================================================================
+    // 10. GENESIS LIBERATION & PASS PLUS TAB
+    // =========================================================================
+    function simulateLiberationDate(curTraces, weeklyGain, monthlyBmGain) {
+      if (curTraces >= 6500) return { label: '🎉 해방 완료!', weeks: 0 };
+      if (weeklyGain <= 0 && monthlyBmGain <= 0) return { label: '보스 선택 필요', weeks: 999 };
+      let traces = curTraces;
+      const dt = new Date();
+      let days = 0;
+      let bmTakenMonths = new Set();
+      while (traces < 6500 && days < 730) {
+        dt.setDate(dt.getDate() + 1);
+        days++;
+        // Weekly reset on Thursday (4)
+        if (dt.getDay() === 4) traces += weeklyGain;
+        // Monthly BM on 1st of month
+        const ym = `${dt.getFullYear()}-${dt.getMonth()}`;
+        if (dt.getDate() === 1 && !bmTakenMonths.has(ym)) {
+          traces += monthlyBmGain;
+          bmTakenMonths.add(ym);
+        }
+      }
+      if (traces < 6500) return { label: '2년 이상 소요', weeks: 999 };
+      return {
+        label: `${dt.getFullYear()}.${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')}`,
+        weeks: Math.ceil(days / 7)
+      };
+    }
+
+    function renderLiberation() {
+      const lib = state.liberation;
+      const mult = lib.passOn ? 3 : 1;
+
+      document.getElementById('libTracesInput').value = lib.traces;
+      const passBtn = document.getElementById('btnGenPassToggle');
+      passBtn.textContent = lib.passOn ? '⚡ 제네시스 패스 (3배) ON' : '제네시스 패스 OFF (1배)';
+      passBtn.className = lib.passOn
+        ? 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-purple-600/30 border-purple-500 text-purple-200'
+        : 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-gray-900 border-gray-700 text-gray-400';
+
+      let weeklyBase = 0;
+      let bmBase = 0;
+
+      document.getElementById('libBossCalcList').innerHTML = LIB_BOSS_TRACES.map(b => {
+        const st = lib.bosses[b.id] || { checked: false, diffIdx: 0, party: 1 };
+        const diff = b.diffs[st.diffIdx] || b.diffs[0];
+        const shareBase = Math.floor(diff.base / (st.party || 1));
+        const shareFinal = shareBase * mult;
+        if (st.checked) {
+          if (b.type === 'weekly') weeklyBase += shareBase;
+          else bmBase += shareBase;
+        }
+        return `
+          <div class="p-2 rounded-lg bg-[#0B0F19] border ${st.checked ? 'border-purple-700/60' : 'border-gray-800'} flex items-center justify-between gap-2 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${st.checked ? 'checked' : ''} onchange="toggleLibBoss('${b.id}')" class="accent-purple-500" />
+              <span class="font-bold text-white">${b.name}</span>
+              <span class="font-mono text-purple-300">+${shareFinal}</span>
+            </label>
+            <div class="flex items-center gap-1">
+              <select onchange="setLibBossField('${b.id}','diffIdx',Number(this.value))" class="input-dark text-[11px] py-0.5 px-1">
+                ${b.diffs.map((d, i) => `<option value="${i}" ${i === st.diffIdx ? 'selected' : ''}>${d.label}</option>`).join('')}
+              </select>
+              <select onchange="setLibBossField('${b.id}','party',Number(this.value))" class="input-dark text-[11px] py-0.5 px-1">
+                ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === (st.party || 1) ? 'selected' : ''}>${n}인</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const weeklyFinal = weeklyBase * mult;
+      const bmFinal = bmBase * mult;
+      window._lastWeeklyTraces = weeklyFinal;
+
+      document.getElementById('libWeeklyEarn').textContent = `+${weeklyFinal.toLocaleString()} / 주`;
+      document.getElementById('libMonthlyEarn').textContent = bmFinal > 0 ? `월간 검마 +${bmFinal.toLocaleString()} 별도 포함` : '월간 검마 미선택';
+
+      const simOn = simulateLiberationDate(lib.traces, weeklyBase * 3, bmBase * 3);
+      const simOff = simulateLiberationDate(lib.traces, weeklyBase, bmBase);
+      const activeSim = lib.passOn ? simOn : simOff;
+
+      document.getElementById('libEtaDate').textContent = activeSim.weeks < 999 ? `${activeSim.label} (약 ${activeSim.weeks}주)` : activeSim.label;
+      document.getElementById('libEtaCompare').textContent = lib.passOn
+        ? `미적용 시: ${simOff.label} (약 ${simOff.weeks}주)`
+        : `패스 적용 시: ${simOn.label} (약 ${simOn.weeks}주)`;
+
+      const pct = Math.min(100, (lib.traces / 6500) * 100);
+      document.getElementById('libProgressPct').textContent = `${lib.traces.toLocaleString()} / 6,500 (${pct.toFixed(1)}%)`;
+      document.getElementById('libProgressBar').style.width = `${pct}%`;
+
+      const curStage = LIB_STAGES.find(s => lib.traces < s.cum);
+      document.getElementById('libStageLabel').textContent = curStage
+        ? `${curStage.step}단계: ${curStage.boss}의 흔적 진행 중 (다음 컷 ${curStage.cum.toLocaleString()})`
+        : '🎉 8단계 진 힐라까지 어둠의 흔적 달성 완료!';
+
+      document.getElementById('libStagesGrid').innerHTML = LIB_STAGES.map(s => {
+        const done = lib.traces >= s.cum;
+        return `
+          <div class="p-2 rounded-lg border text-xs ${done ? 'bg-purple-950/50 border-purple-600/60 text-purple-200' : 'bg-[#0B0F19] border-gray-800 text-gray-400'}">
+            <div class="font-bold flex justify-between"><span>${s.step}. ${s.boss}</span><span>${done ? '✓' : ''}</span></div>
+            <div class="text-[10px] font-mono mt-0.5">누적 ${s.cum.toLocaleString()}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Genesis Pass PLUS
+      const premBtn = document.getElementById('btnGenPlusPrem');
+      premBtn.textContent = lib.plusPremOn ? '👑 프리미엄 티켓 ON' : '프리미엄 티켓 OFF';
+      premBtn.className = lib.plusPremOn
+        ? 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-amber-500/20 border-amber-500 text-amber-300'
+        : 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-gray-900 border-gray-700 text-gray-400';
+
+      let earnedCoins = 0;
+      const maxCoins = lib.plusPremOn ? 10500 : 500;
+      document.getElementById('genPlusMissionList').innerHTML = GEN_PLUS_MISSIONS.map(m => {
+        const done = !!lib.plusDone[m.id];
+        if (done) earnedCoins += m.baseCoins + (lib.plusPremOn ? m.premCoins : 0);
+        return `
+          <label class="p-3 rounded-xl bg-[#0B0F19] border ${done ? 'border-amber-600/60 bg-amber-950/15' : 'border-gray-800'} flex items-start gap-2.5 cursor-pointer text-xs">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleGenPlus('${m.id}')" class="mt-0.5 w-4 h-4 accent-amber-500" />
+            <div class="flex-1">
+              <div class="flex justify-between gap-2"><span class="font-bold text-white">${m.boss}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">${m.open}</span></div>
+              <div class="text-[11px] text-cyan-300 mt-1">기본: ${m.baseReward}</div>
+              ${lib.plusPremOn ? `<div class="text-[11px] text-amber-300 font-semibold">프리미엄: 대적자 코인 +${m.premCoins.toLocaleString()}</div>` : ''}
+            </div>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('genPlusCoinTotal').textContent = `대적자 코인 ${earnedCoins.toLocaleString()} / ${maxCoins.toLocaleString()}`;
+    }
+
+    function updateLibTraces(v) { state.liberation.traces = Math.max(0, Math.min(6500, parseInt(v, 10) || 0)); saveState(); renderHero(); renderLiberation(); }
+    function toggleGenesisPass() { state.liberation.passOn = !state.liberation.passOn; saveState(); renderLiberation(); }
+    function toggleGenPlusPremium() { state.liberation.plusPremOn = !state.liberation.plusPremOn; saveState(); renderLiberation(); }
+    function toggleGenPlus(id) { state.liberation.plusDone[id] = !state.liberation.plusDone[id]; saveState(); renderLiberation(); }
+    function toggleLibBoss(id) { state.liberation.bosses[id].checked = !state.liberation.bosses[id].checked; saveState(); renderLiberation(); }
+    function setLibBossField(id, f, v) { state.liberation.bosses[id][f] = v; saveState(); renderLiberation(); }
+    function applyWeeklyTraces() {
+      const add = window._lastWeeklyTraces || 0;
+      if (add <= 0) return showToast('주간 보스를 1개 이상 체크해 주세요.', 'err');
+      state.liberation.traces = Math.min(6500, (state.liberation.traces || 0) + add);
+      saveState();
+      renderHero();
+      renderLiberation();
+      showToast(`⚔️ 어둠의 흔적 +${add} 반영 완료!`);
+    }
+    function importBossesToLiberation() {
+      const bucket = state.boss.challengers;
+      const mapIds = ['lotus', 'damien', 'lucid', 'will', 'dusk', 'vhilla', 'dunkel'];
+      mapIds.forEach(id => {
+        const w = bucket.weekly[id];
+        if (w && w.checked) {
+          state.liberation.bosses[id].checked = true;
+          state.liberation.bosses[id].party = w.party || 1;
+        }
+      });
+      if (bucket.special.bm?.checked) {
+        state.liberation.bosses.bm.checked = true;
+        state.liberation.bosses.bm.party = bucket.special.bm.party || 1;
+      }
+      saveState();
+      renderLiberation();
+      showToast('💎 보스 결정석 탭의 격파 목록을 연동했습니다!');
+    }
+
+    // =========================================================================
+    // 11. GEAR ROADMAP TAB
+    // =========================================================================
+    function renderGear() {
+      const isCH = state.track === 'challenger';
+      document.getElementById('gearRoadmapTitle').textContent = isCH
+        ? '🛡️ 챌린저 컷 17부위 장비 로드맵 (칠흑·여명 18~21성 · 환산 6.3~6.5만)'
+        : '🛡️ 그랜드마스터 컷 17부위 장비 로드맵 (일반 장신구 18성 · 윗잠 15~18% · 환산 5.17만)';
+      document.getElementById('gearRoadmapSub').textContent = isCH
+        ? '지명 챌린저 세팅 완벽 공략 기준 (쌍레 무기·보조·엠블렘 + 칠흑/여명 21~27%)'
+        : '지명 그랜드마스터 세팅 완벽 공략 기준 (안정 21% 선택 가능 · 상태 클릭 시 순환)';
+
+      const list = state.gear[state.track] || [];
+      const doneCnt = list.filter(g => g.status === '완료').length;
+      document.getElementById('gearProgressBadge').textContent = `완료 ${doneCnt} / ${list.length}`;
+
+      // Show live API equipped items if fetched
+      const apiItems = state.profile.apiSnapshot?.items || [];
+      const apiCard = document.getElementById('apiGearCompareCard');
+      if (apiItems.length) {
+        apiCard.classList.remove('hidden');
+        document.getElementById('apiGearCount').textContent = `${apiItems.length}부위 조회됨`;
+        document.getElementById('apiGearGrid').innerHTML = apiItems.map(it => `
+          <div class="p-2 rounded-lg bg-[#0B0F19] border border-gray-800 flex items-center gap-2 text-[11px]">
+            ${it.icon ? `<img src="${it.icon}" class="w-7 h-7 object-contain shrink-0" />` : ''}
+            <div class="min-w-0">
+              <div class="text-gray-400 text-[10px] truncate">${it.slot} ${it.starforce > 0 ? `<b class="text-amber-300">★${it.starforce}</b>` : ''}</div>
+              <div class="text-white font-semibold truncate">${it.name}</div>
+              <div class="text-[10px] text-emerald-300 truncate">${it.potGrade || '-'} / ${it.addPotGrade || '-'}</div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        apiCard.classList.add('hidden');
+      }
+
+      document.getElementById('gearTableBody').innerHTML = list.map((g, i) => {
+        const badgeCls = g.status === '완료'
+          ? 'bg-emerald-950/70 border-emerald-600 text-emerald-300'
+          : g.status === '진행중'
+            ? 'bg-amber-950/70 border-amber-600 text-amber-300'
+            : 'bg-gray-900 border-gray-700 text-gray-400';
+        return `
+          <tr class="hover:bg-gray-900/40">
+            <td class="py-2.5 px-3 font-bold text-gray-300 whitespace-nowrap">${g.slot}</td>
+            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${g.target}</td>
+            <td class="py-2.5 px-3 text-amber-300 font-semibold whitespace-nowrap">${g.star}</td>
+            <td class="py-2.5 px-3 text-cyan-300">${g.pot}</td>
+            <td class="py-2.5 px-3 text-gray-400">${g.tip}</td>
+            <td class="py-2.5 px-3"><input type="text" value="${g.note || ''}" onchange="updateGearNote(${i}, this.value)" placeholder="메모..." class="input-dark text-xs w-36" /></td>
+            <td class="py-2.5 px-3 text-center"><button onclick="cycleGearStatus(${i})" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${badgeCls}">${g.status}</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function cycleGearStatus(i) {
+      const order = ['미보유', '진행중', '완료'];
+      const cur = state.gear[state.track][i].status;
+      state.gear[state.track][i].status = order[(order.indexOf(cur) + 1) % 3];
+      saveState();
+      renderGear();
+    }
+    function updateGearNote(i, v) { state.gear[state.track][i].note = v; saveState(); }
+
+    // =========================================================================
+    // 12. CRAFTING & MEMO TAB
+    // =========================================================================
+    function renderCraft() {
+      document.getElementById('craftStageList').innerHTML = CRAFT_STAGES.map(s => {
+        const done = !!state.craft.stagesDone[s.id];
+        return `
+          <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0B0F19] border ${done ? 'border-emerald-700/60 opacity-60' : 'border-gray-800'} text-xs cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleCraftStage('${s.id}')" class="w-4 h-4 accent-emerald-500" />
+              <span class="font-bold accent-text w-20 shrink-0">${s.label}</span>
+              <span class="${done ? 'line-through text-gray-500' : 'text-gray-200'}">${s.item}</span>
+            </div>
+            <span class="text-[11px] text-gray-400 font-mono shrink-0">${s.count}회 · 피로도 ${s.fatigue}</span>
+          </label>
+        `;
+      }).join('');
+
+      let matCost = 0;
+      document.getElementById('craftMatBody').innerHTML = CRAFT_MATERIALS.map(m => {
+        const st = state.craft.materials[m.id] || { owned: 0, price: m.defaultPrice };
+        const buy = Math.max(0, m.req - (st.owned || 0));
+        const cost = buy * (st.price || 0);
+        matCost += cost;
+        return `
+          <tr>
+            <td class="py-1.5 px-2 text-gray-200">${m.name}</td>
+            <td class="py-1.5 px-2 text-center font-mono text-gray-400">${m.req}</td>
+            <td class="py-1.5 px-2 text-center"><input type="number" min="0" value="${st.owned || 0}" onchange="updateCraftMat('${m.id}','owned',this.value)" class="input-dark w-14 text-center text-xs py-1" /></td>
+            <td class="py-1.5 px-2 text-right"><input type="number" min="0" step="1000" value="${st.price || 0}" onchange="updateCraftMat('${m.id}','price',this.value)" class="input-dark w-24 text-right font-mono text-xs py-1" /></td>
+            <td class="py-1.5 px-2 text-right font-mono text-amber-300">${cost.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tuition = 1915000;
+      const totalInvest = matCost + tuition;
+      const whetPrice = state.craft.whetstonePrice || 0;
+      const recover = Math.round(31 * whetPrice * 0.95);
+      const net = totalInvest - recover;
+
+      document.getElementById('whetstonePriceInput').value = whetPrice;
+      document.getElementById('craftNetCostBadge').textContent = `실질 순비용: ${formatKoreanNum(net)} 메소`;
+      document.getElementById('craftCostDetail').textContent = `총 투자 ${formatKoreanNum(totalInvest)} - 회수 ${formatKoreanNum(recover)}`;
+
+      const memoEl = document.getElementById('freeMemoInput');
+      if (memoEl.value !== state.memo) memoEl.value = state.memo || '';
+      document.getElementById('memoLen').textContent = `${(state.memo || '').length}자`;
+    }
+
+    function toggleCraftStage(id) { state.craft.stagesDone[id] = !state.craft.stagesDone[id]; saveState(); renderCraft(); }
+    function updateCraftMat(id, field, val) {
+      if (!state.craft.materials[id]) state.craft.materials[id] = { owned: 0, price: 0 };
+      state.craft.materials[id][field] = Math.max(0, parseInt(val, 10) || 0);
+      saveState();
+      renderCraft();
+    }
+    function updateWhetstonePrice(v) { state.craft.whetstonePrice = Math.max(0, parseInt(v, 10) || 0); saveState(); renderCraft(); }
+    function saveMemo(v) { state.memo = v; document.getElementById('memoLen').textContent = `${v.length}자`; saveState(); }
+
+    // =========================================================================
+    // 13. MODALS, PATCHES, SHARE & BACKUP
+    // =========================================================================
+    function openModal(id) {
+      if (id === 'apiModal') {
+        document.getElementById('personalApiKeyInput').value = localStorage.getItem(PERSONAL_KEY_STORAGE) || '';
+      }
+      if (id === 'updateModal') {
+        document.getElementById('patchTrackSelect').value = state.track;
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function copyGeminiPrompt() {
+      const promptText = `지명님 챌린저스 시즌 5 새 주차 영상 링크 보내줄게! 내 웹 대시보드 [3주차+ 업데이트] JSON 형식에 딱 맞게 정리해줘:\n{"id":"w3","title":"3주차 (날짜)","summary":"핵심 정산","videoUrl":"링크","notice":"주의사항","days":[{"day":"1일차","goal":"Lv.280","tasks":"할일"}],"upgrades":[{"name":"항목","cost":"비용","desc":"설명"}],"bosses":["보스1"]}\n영상 링크: `;
+      navigator.clipboard.writeText(promptText).then(() => showToast('📋 제미나이 요청 문구를 복사했습니다!'));
+    }
+
+    function applyWeekPatch() {
+      try {
+        const track = document.getElementById('patchTrackSelect').value;
+        const obj = JSON.parse(document.getElementById('patchJsonInput').value.trim());
+        if (!obj.id || !obj.title) throw new Error('id와 title 필드가 필요합니다.');
+        const list = state.guides[track];
+        const existIdx = list.findIndex(x => x.id === obj.id);
+        if (existIdx >= 0) list[existIdx] = obj;
+        else list.push(obj);
+        currentWeekIdx[track] = list.findIndex(x => x.id === obj.id);
+        saveState();
+        closeModal('updateModal');
+        document.getElementById('patchJsonInput').value = '';
+        switchTrack(track);
+        switchTab('guides');
+        showToast(`⚡ ${obj.title} 가이드가 성공적으로 반영되었습니다!`);
+      } catch (e) {
+        showToast('JSON 형식이 올바르지 않습니다: ' + e.message, 'err');
+      }
+    }
+
+    function shareCurrentLink() {
+      const url = `${window.location.origin}${window.location.pathname}#${state.track}`;
+      navigator.clipboard.writeText(url)
+        .then(() => showToast(`🔗 ${state.track === 'challenger' ? '챌린저' : '그랜드마스터'} 공유 링크가 복사되었습니다!`))
+        .catch(() => prompt('아래 링크를 복사해 공유하세요:', url));
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `chall_s5_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('💾 백업 파일이 다운로드되었습니다.');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          renderAll();
+          showToast('📂 백업 데이터를 성공적으로 복원했습니다!');
+        } catch {
+          showToast('올바른 JSON 백업 파일이 아닙니다.', 'err');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderHero();
+      renderTasks();
+      renderGuides();
+      renderHunting();
+      renderBosses();
+      renderLiberation();
+      renderGear();
+      renderCraft();
+      switchTab(currentTab);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#challenger') state.track = 'challenger';
+      else if (window.location.hash === '#gm') state.track = 'gm';
+      renderAll();
+      checkServerApiHealth();
+    });
+  </script>
+</body>
+</html>
