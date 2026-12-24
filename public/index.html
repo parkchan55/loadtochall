@@ -2969,25 +2969,27 @@
       switchTab(currentTab);
     }
 
-    // Boot
-    // Boot
-    w// Boot
-    window.addEventListener('DOMContentLoaded', () => {
-      if (window.location.hash === '#challenger') state.track = 'challenger';
-      else if (window.location.hash === '#gm') state.track = 'gm';
-      renderAll();
-      checkServerApiHealth();
-
+    // Boot (with clean ?mode=view read-only support)
+    function applyReadOnlyMode() {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('mode') === 'view') {
-        document.body.classList.add('read-only-mode');
+      if (params.get('mode') !== 'view') return;
 
+      document.body.classList.add('read-only-mode');
+
+      // Block localStorage mutations in read-only view mode (while keeping search & tab navigation working)
+      window.__READ_ONLY_VIEW__ = true;
+
+      if (!document.getElementById('readOnlyBadge')) {
         const badge = document.createElement('div');
+        badge.id = 'readOnlyBadge';
         badge.textContent = '🔒 보기 전용 모드';
-        badge.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:60;padding:6px 12px;border-radius:999px;background:#111827;border:1px solid #374151;color:#FDE68A;font-size:12px;font-weight:700;';
+        badge.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:60;padding:6px 12px;border-radius:999px;background:#111827;border:1px solid #374151;color:#FDE68A;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.45);';
         document.body.appendChild(badge);
+      }
 
+      if (!document.getElementById('readOnlyStyle')) {
         const style = document.createElement('style');
+        style.id = 'readOnlyStyle';
         style.textContent = `
           body.read-only-mode button[onclick*="updateModal"],
           body.read-only-mode button[onclick*="apiModal"],
@@ -2995,33 +2997,39 @@
           body.read-only-mode button[onclick*="deleteTask"],
           body.read-only-mode button[onclick*="addCustomResource"],
           body.read-only-mode button[onclick*="removeResource"],
-          body.read-only-mode button[onclick*="bumpExpPct"],
-          body.read-only-mode button[onclick*="levelUpManual"],
-          body.read-only-mode button[onclick*="toggleBurning"],
+          body.read-only-mode button[onclick*="clearHuntingLogs"],
+          body.read-only-mode button[onclick*="deleteHuntingLog"],
           body.read-only-mode button[onclick*="resetBossChecks"],
           body.read-only-mode button[onclick*="resetWeeklyBossApplied"],
           body.read-only-mode button[onclick*="addBossMesoToResources"],
-          body.read-only-mode button[onclick*="clearHuntingLogs"],
-          body.read-only-mode button[onclick*="deleteHuntingLog"],
-          body.read-only-mode button[onclick*="saveHuntingLog"],
-          body.read-only-mode button[onclick*="applyConvertedExp"],
-          body.read-only-mode button[onclick*="importBackup"],
           body.read-only-mode form[onsubmit*="addTask"],
           body.read-only-mode label:has(input[type="file"]) {
             display: none !important;
           }
-          body.read-only-mode input:not(#topNickInput),
-          body.read-only-mode textarea,
-          body.read-only-mode select {
-            pointer-events: none !important;
-            opacity: 0.85;
-          }
         `;
         document.head.appendChild(style);
       }
-    });
-      }
-    });
+
+      // Disable editing controls while preserving #topNickInput and #topSearchBtn
+      document.querySelectorAll('input, textarea, select').forEach((el) => {
+        if (el.id === 'topNickInput') return;
+        el.disabled = true;
+        el.classList.add('opacity-85');
+      });
+    }
+
+    const _origSaveState = saveState;
+    saveState = function() {
+      if (window.__READ_ONLY_VIEW__) return;
+      _origSaveState();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.location.hash === '#challenger') state.track = 'challenger';
+      else if (window.location.hash === '#gm') state.track = 'gm';
+      renderAll();
+      checkServerApiHealth();
+      applyReadOnlyMode();
     });
   </script>
 </body>
