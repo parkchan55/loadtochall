@@ -1,17 +1,13 @@
-# 챌섭 S5 로드 투 그마 & 챌린저 트래커 (`loadtochall`)
+# 챌섭 S5 로드 투 그마 & 챌린저 트래커 v2.1 (`loadtochall`)
 
-메이플스토리 챌린저스 월드 시즌 5 (v.1.2.422 기준) 전용 숙제·경험치·보스 결정석·제네시스 해방·장비 로드맵·명장작 통합 대시보드입니다.
-Cloudflare Workers + Static Assets 구조로, 방문자가 API 키 없이 **캐릭터 닉네임만 검색**하여 최신 정보를 불러올 수 있습니다.
-
-## 폴더 구조
-- `wrangler.jsonc` : Cloudflare Workers & 정적 파일(`/public`) 설정
-- `src/worker.js` : 넥슨 Open API 프록시 서버 (`/api/character`, `/api/health`)
-- `public/index.html` : 웹 대시보드 본체
-
-## Cloudflare 배포 & API 키 등록 요약
-1. 이 폴더의 파일(`wrangler.jsonc`, `src/`, `public/`)을 GitHub 저장소에 업로드합니다.
-2. Cloudflare 대시보드 → `Workers 및 Pages` → `loadtochall` → `설정` → `빌드(Git)`에서 GitHub 저장소를 연결합니다.
-3. `설정` → `변수 및 시크릿`에서 변수명 `NEXON_API_KEY`, 유형 `비밀(Secret)`으로 넥슨 Open API 키를 저장합니다.
-4. 이후 3주차·4주차 업데이트 시 GitHub의 `public/index.html`만 교체하면 자동 배포됩니다!
+## 주요 동기화 기능
+1. **닉네임만 검색 (서버 비밀 키 `NEXON_API_KEY` 사용)**
+   - 레벨, 실제 경험치 & %, **오늘 채운 경험치(어제 KST 대비)**, **직전 갱신 대비 채운 경험치** (사냥 기록장 1클릭 저장)
+   - 전투력, 보공/방무/크뎀/드메, 장착 심볼, 장착 장비
+   - **6차 HEXA 사용 솔 에르다 & 조각 자동 역산** (2026.12 KMS 공식 비용표 + HEXA 스탯 I~IV 활성화 비용 + 조각 시세 기준 환산 메소)
+2. **인게임 스케줄러 1클릭 자동 체크 (본인 개인 API 키 전용)**
+   - 브라우저 `[🔌 API]` 창에 본인 계정의 개인 API 키를 입력하면 일일 퀘스트·몬스터파크·에픽 던전·주간/월간 보스 클리어 상태를 자동으로 체크합니다.
+3. **보스 결정석 중복 합산 방지**
+   - 목요일 주간 초기화 기준으로 이번 주에 이미 반영한 금액을 기억해, 추가 격파한 보스 차액만 보유 메소에 깔끔하게 더해줍니다.
 
 > Data based on NEXON Open API

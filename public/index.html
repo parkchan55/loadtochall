@@ -92,7 +92,7 @@
               <span class="font-bold text-white text-sm sm:text-base tracking-tight">챌섭 S5 트래커</span>
               <span id="serverStatusPill" class="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700">API 확인중</span>
             </div>
-            <p class="text-[11px] text-gray-400">v.1.2.422 · 2026 겨울 시즌 · 지명 가이드 기준</p>
+            <p class="text-[11px] text-gray-400">v.2.1 · 2026 겨울 시즌 · 6차 조각 역산 & 스케줄러 자동 동기화</p>
           </div>
         </div>
 
@@ -208,21 +208,66 @@
           </div>
         </div>
 
+        <!-- API EXP Gain Strip (Auto-calculated from Yesterday KST & Last Sync) -->
+        <div id="expGainStrip" class="hidden pt-2 border-t border-gray-800/80 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div class="bg-[#0B0F19] border border-emerald-800/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] text-gray-400">📈 오늘 채운 경험치 (어제 KST 대비)</div>
+              <div id="dailyGainVal" class="font-mono font-bold text-emerald-300 text-xs sm:text-sm mt-0.5">+0 (0.000%)</div>
+            </div>
+            <button onclick="saveGainToHuntLog('daily')" class="px-2 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/60 text-[10px] text-emerald-200 font-bold shrink-0">+ 기록장</button>
+          </div>
+          <div class="bg-[#0B0F19] border border-cyan-800/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] text-gray-400">⚡ 직전 갱신 대비 채운 경험치</div>
+              <div id="sessionGainVal" class="font-mono font-bold text-cyan-300 text-xs sm:text-sm mt-0.5">변동 없음</div>
+            </div>
+            <button onclick="saveGainToHuntLog('session')" class="px-2 py-1 rounded-lg bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-700/60 text-[10px] text-cyan-200 font-bold shrink-0">+ 기록장</button>
+          </div>
+        </div>
+
         <!-- API Live Detail Drawer (Appears after Nickname Lookup) -->
         <div id="apiLiveDrawer" class="hidden pt-2.5 border-t border-gray-800/90 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-cyan-300">📊 넥슨 API 실시간 스펙 요약</span>
-            <button onclick="toggleApiDetailsBody()" id="btnApiDetailsToggle" class="text-[11px] text-gray-400 hover:text-white">상세 접기 ▲</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-cyan-300">📊 넥슨 API 실시간 스펙 & 6차 조각 역산</span>
+            <div class="flex items-center gap-2">
+              <button onclick="syncInGameScheduler()" id="btnHeroSchedSync" class="text-[11px] px-2 py-0.5 rounded-lg bg-purple-950/80 hover:bg-purple-900 border border-purple-700/60 text-purple-200 font-bold transition">📅 숙제·보스 동기화</button>
+              <button onclick="toggleApiDetailsBody()" id="btnApiDetailsToggle" class="text-[11px] text-gray-400 hover:text-white">상세 접기 ▲</button>
+            </div>
           </div>
           <div id="apiDetailsBody" class="space-y-2.5">
             <div id="apiStatChips" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]"></div>
+
+            <!-- 6th HEXA Used Erda & Fragments Calculator (MapleScouter style) -->
+            <div class="bg-[#0B0F19] border border-indigo-800/50 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-indigo-300">💎 6차 HEXA 사용 솔 에르다 · 조각 자동 계산</span>
+                <div class="flex items-center gap-2 text-[11px]">
+                  <label class="flex items-center gap-1 text-gray-400">
+                    조각 시세
+                    <input id="fragPriceManInput" type="number" step="10" min="0" value="600" onchange="updateFragPriceMan(this.value)" class="input-dark w-16 text-right font-mono text-[11px] py-0.5 px-1.5 text-amber-300" />
+                    <span>만</span>
+                  </label>
+                  <label class="flex items-center gap-1 text-gray-400 cursor-pointer" title="6차 전직 시 기본 지급되는 오리진 1레벨 개방 비용(기운 5 / 조각 100) 제외">
+                    <input id="chkOriginFree" type="checkbox" checked onchange="toggleOriginFree(this.checked)" class="accent-indigo-500" />
+                    <span>오리진 1Lv 무료</span>
+                  </label>
+                </div>
+              </div>
+              <div id="hexaSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]"></div>
+              <div id="apiHexaStatWrap" class="hidden pt-1 border-t border-gray-800/80 space-y-1">
+                <div class="text-[10px] font-semibold text-gray-400">HEXA 스탯 I~IV (활성화 고정 비용 별도 표기)</div>
+                <div id="apiHexaStatList" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="pt-1 border-t border-gray-800/80 space-y-1">
+                <div class="text-[10px] font-semibold text-gray-400">6차 코어별 레벨 · 누적 투자 조각</div>
+                <div id="apiHexaList" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+
             <div id="apiSymbolsWrap" class="space-y-1">
               <div class="text-[11px] font-semibold text-gray-400">장착 심볼 현황</div>
               <div id="apiSymbolsList" class="flex flex-wrap gap-1.5"></div>
-            </div>
-            <div id="apiHexaWrap" class="space-y-1">
-              <div class="text-[11px] font-semibold text-gray-400">6차 HEXA 코어</div>
-              <div id="apiHexaList" class="flex flex-wrap gap-1.5"></div>
             </div>
           </div>
         </div>
@@ -251,6 +296,16 @@
 
     <!-- ================= TAB 1: TASKS ================= -->
     <section id="tab-tasks" class="tab-panel space-y-4">
+      <div class="glass-card p-3 flex flex-wrap items-center justify-between gap-2 border-purple-800/40 bg-purple-950/10">
+        <div class="text-xs">
+          <span class="font-bold text-purple-300">⚡ 인게임 스케줄러 자동 체크</span>
+          <span id="schedLastSyncLabel" class="text-gray-400 ml-2">개인 API 키 등록 시 인게임 일퀘·몬파·에픽던전·주간보스를 1클릭 동기화합니다 (채널이동/캐시샵 후 즉시 반영)</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="syncInGameScheduler()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition">🔄 인게임 숙제·보스 동기화</button>
+          <button id="btnViewSchedRaw" onclick="openModal('schedRawModal')" class="hidden px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs text-gray-200">📋 상세 로그</button>
+        </div>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Daily -->
         <div class="glass-card p-4 space-y-3">
@@ -446,6 +501,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button onclick="syncInGameScheduler()" class="px-2.5 py-1.5 rounded-lg bg-purple-950/80 border border-purple-700/60 text-purple-200 font-bold hover:bg-purple-900">🔄 API 격파 자동체크</button>
             <button onclick="applyBossPreset('gm_w2')" class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-700/50 text-emerald-300 font-semibold hover:bg-emerald-900/70">지명 그마 2주차</button>
             <button onclick="applyBossPreset('ch_w2')" class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-700/50 text-amber-300 font-semibold hover:bg-amber-900/70">지명 챌린저 2주차</button>
             <button onclick="resetBossChecks()" class="px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300">↻ 초기화</button>
@@ -470,8 +526,11 @@
             <div id="bossGrandEok" class="text-[11px] text-emerald-400/80 font-semibold">약 0.00억 메소</div>
           </div>
           <div class="bg-[#0B0F19] border border-gray-800 rounded-xl p-3 flex flex-col justify-center gap-1.5">
-            <button onclick="addBossMesoToResources()" class="w-full py-2 rounded-lg accent-bg text-xs font-bold hover:opacity-90">💰 보유 메소에 더하기</button>
-            <span class="text-[10px] text-gray-500 text-center">2026 최신 패치 결정석 기준 (1~6인 분배 반영)</span>
+            <button id="btnApplyBossMeso" onclick="addBossMesoToResources()" class="w-full py-2 rounded-lg accent-bg text-xs font-bold hover:opacity-90">💰 보유 메소에 더하기</button>
+            <div class="flex items-center justify-between text-[10px] text-gray-500 px-0.5">
+              <span id="bossAppliedStatus">이번 주 미반영</span>
+              <button onclick="resetWeeklyBossApplied()" class="text-gray-400 hover:text-amber-300 underline">반영 초기화</button>
+            </div>
           </div>
         </div>
       </div>
@@ -676,20 +735,42 @@
 
   <!-- MODAL: API SETTINGS -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full p-5 space-y-4 border-gray-700">
+    <div class="glass-card max-w-lg w-full p-5 space-y-4 border-gray-700">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-white">🔌 넥슨 Open API 연동 상태</h3>
+        <h3 class="font-bold text-base text-white">🔌 넥슨 Open API 동기화 센터</h3>
         <button onclick="closeModal('apiModal')" class="text-gray-400 hover:text-white text-lg">✕</button>
       </div>
       <div id="apiModalStatusBox" class="p-3 rounded-xl bg-gray-900 border border-gray-800 text-xs space-y-1"></div>
-      <div class="space-y-2 text-xs">
-        <label class="block text-gray-300 font-semibold">개인 API 키 (선택 · 서버 키가 없을 때만 필요)</label>
-        <input id="personalApiKeyInput" type="password" placeholder="test_... 또는 live_... (비워두면 서버 키 사용)" class="input-dark w-full font-mono text-xs" />
-        <p class="text-[11px] text-gray-500">Cloudflare 변수 및 시크릿에 <code class="text-cyan-300">NEXON_API_KEY</code>가 등록되어 있으면 방문자는 아무 키도 입력하지 않고 닉네임만으로 바로 조회할 수 있습니다.</p>
+      <div class="p-3 rounded-xl bg-[#0B0F19] border border-gray-800 text-[11px] text-gray-300 space-y-1.5">
+        <div class="font-bold text-cyan-300">✅ 자동 동기화 가능 범위 안내</div>
+        <div>• <b>닉네임만 검색 (키 불필요):</b> 레벨 · 실제 EXP · 오늘 채운 EXP · 전투력 · 심볼 · <b>6차 사용 솔 에르다/조각</b> · HEXA 스탯 · 장비</div>
+        <div>• <b>개인 API 키 입력 시 추가 연동:</b> <b>인게임 스케줄러</b> (일일 퀘스트 · 몬스터파크 · 에픽 던전 · 주간/월간 보스 클리어 자동 체크)</div>
+        <div class="text-gray-400">• <b>직접 입력 필요:</b> 인벤토리 보유 메소 · 미사용 조각/코인 (넥슨 API 미제공 → 보스 결정석/사냥 기록에서 1클릭 합산 지원)</div>
       </div>
-      <div class="flex justify-end gap-2">
+      <div class="space-y-2 text-xs">
+        <label class="block text-gray-300 font-semibold">내 계정 개인 API 키 (숙제·보스 자동 체크 전용 · 내 브라우저에만 안전 저장)</label>
+        <input id="personalApiKeyInput" type="password" placeholder="test_... 또는 live_... (숙제 자동 체크를 쓰려면 본인 키 입력)" class="input-dark w-full font-mono text-xs" />
+        <p class="text-[11px] text-gray-500">개인 키는 내 브라우저(localStorage)에만 저장되며 서버에 보관되지 않습니다. <a href="https://openapi.nexon.com" target="_blank" class="text-cyan-400 underline">NEXON Open API</a>에서 무료 발급 가능합니다.</p>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
         <button onclick="clearPersonalApiKey()" class="px-3 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300">개인 키 삭제</button>
-        <button onclick="savePersonalApiKey()" class="px-4 py-2 rounded-lg accent-bg text-xs font-bold">저장</button>
+        <button onclick="savePersonalApiKey(true)" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold">저장 + 바로 스케줄러 동기화</button>
+        <button onclick="savePersonalApiKey(false)" class="px-4 py-2 rounded-lg accent-bg text-xs font-bold">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCHEDULER RAW RESULT -->
+  <div id="schedRawModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-2xl w-full p-5 space-y-3 border-gray-700 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">📋 인게임 스케줄러 동기화 상세 내역</h3>
+        <button onclick="closeModal('schedRawModal')" class="text-gray-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="schedParsedSummary" class="text-xs text-gray-300 bg-gray-900 border border-gray-800 rounded-xl p-3 space-y-1"></div>
+      <pre id="schedRawPre" class="flex-1 overflow-auto custom-scroll bg-[#0B0F19] border border-gray-800 rounded-xl p-3 text-[11px] font-mono text-cyan-200 max-h-[50vh]"></pre>
+      <div class="flex justify-end">
+        <button onclick="closeModal('schedRawModal')" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-white font-bold">닫기</button>
       </div>
     </div>
   </div>
@@ -1078,6 +1159,101 @@
       }
     };
 
+
+    // =========================================================================
+    // 2.5 OFFICIAL 6TH JOB (HEXA) COST TABLES (KMS 2026.12 VERIFIED)
+    // =========================================================================
+    const HEXA_COST = {
+      skill: {
+        erda: [5, 1,1,1,2,2,2,3,3,10, 3,3,4,4,4,4,4,4,5,15, 5,5,5,5,5,6,6,6,7,20],
+        frag: [100, 30,35,40,45,50,55,60,65,200, 80,90,100,110,120,130,140,150,160,350, 170,180,190,200,210,220,230,240,250,500]
+      },
+      mastery: {
+        erda: [3, 1,1,1,1,1,1,2,2,5, 2,2,2,2,2,2,2,2,3,8, 3,3,3,3,3,3,3,3,4,10],
+        frag: [50, 15,18,20,23,25,28,30,33,100, 40,45,50,55,60,65,70,75,80,175, 85,90,95,100,105,110,115,120,125,250]
+      },
+      enhance: {
+        erda: [4, 1,1,1,2,2,2,3,3,8, 3,3,3,3,3,3,3,3,4,12, 4,4,4,4,4,5,5,5,6,15],
+        frag: [75, 23,27,30,34,38,42,45,49,150, 60,68,75,83,90,98,105,113,120,263, 128,135,143,150,158,165,173,180,188,375]
+      },
+      common: {
+        erda: [7, 2,2,2,3,3,3,5,5,14, 5,5,6,6,6,6,6,6,7,17, 7,7,7,7,7,9,9,9,10,20],
+        frag: [125, 38,44,50,57,63,69,75,82,300, 110,124,138,152,165,179,193,207,220,525, 234,248,262,275,289,303,317,330,344,750]
+      }
+    };
+
+    const HEXA_STAT_UNLOCK = {
+      I: { erda: 5, frag: 10 },
+      II: { erda: 10, frag: 200 },
+      III: { erda: 15, frag: 350 },
+      IV: { erda: 20, frag: 550 }
+    };
+
+    function classifyHexaCore(core) {
+      const t = String(core.type || '');
+      const n = String(core.name || '');
+      if (t.includes('마스터리')) return 'mastery';
+      if (t.includes('강화')) return 'enhance';
+      if (t.includes('공용') || n.includes('솔 야누스') || n.includes('솔 헤카테')) return 'common';
+      return 'skill';
+    }
+
+    function calcHexaInvestment(hexaCores, hexaStats, originFree = true) {
+      let usedErda = 0, usedFrag = 0;
+      let remErda = 0, remFrag = 0;
+      let originDiscountApplied = false;
+      const details = [];
+
+      for (const c of (hexaCores || [])) {
+        const lv = Math.max(0, Math.min(30, Number(c.level || 0)));
+        const kind = classifyHexaCore(c);
+        const tbl = HEXA_COST[kind] || HEXA_COST.skill;
+        let cUsedE = 0, cUsedF = 0, cRemE = 0, cRemF = 0;
+        const startIdx = (originFree && kind === 'skill' && !originDiscountApplied && lv >= 1) ? 1 : 0;
+        if (startIdx === 1) originDiscountApplied = true;
+        for (let i = startIdx; i < lv; i++) { cUsedE += tbl.erda[i]; cUsedF += tbl.frag[i]; }
+        for (let i = lv; i < 30; i++) { cRemE += tbl.erda[i]; cRemF += tbl.frag[i]; }
+        usedErda += cUsedE; usedFrag += cUsedF;
+        remErda += cRemE; remFrag += cRemF;
+        details.push({ ...c, kind, usedErda: cUsedE, usedFrag: cUsedF, remErda: cRemE, remFrag: cRemF });
+      }
+
+      let statUnlockErda = 0, statUnlockFrag = 0;
+      for (const st of (hexaStats || [])) {
+        const cost = HEXA_STAT_UNLOCK[st.slot];
+        if (cost) { statUnlockErda += cost.erda; statUnlockFrag += cost.frag; }
+      }
+
+      return {
+        usedErda, usedFrag, remErda, remFrag,
+        statUnlockErda, statUnlockFrag,
+        totalErda: usedErda + statUnlockErda,
+        totalFrag: usedFrag + statUnlockFrag,
+        details
+      };
+    }
+
+    function calcExpDiff(prevLv, prevExp, curLv, curExp) {
+      if (!prevLv || !curLv) return 0;
+      if (curLv < prevLv) return 0;
+      if (curLv === prevLv) return Math.max(0, (curExp || 0) - (prevExp || 0));
+      let total = Math.max(0, getReqExp(prevLv) - (prevExp || 0));
+      for (let l = prevLv + 1; l < curLv; l++) {
+        total += getReqExp(l);
+      }
+      total += (curExp || 0);
+      return total;
+    }
+
+    function getCurrentKstWeekKey() {
+      // Weekly reset: Thursday 00:00 KST
+      const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      const day = kstNow.getUTCDay(); // 0=Sun..4=Thu..6=Sat
+      const diffToThu = (day >= 4) ? (day - 4) : (day + 3);
+      const thu = new Date(kstNow.getTime() - diffToThu * 86400000);
+      return `${thu.getUTCFullYear()}-${String(thu.getUTCMonth() + 1).padStart(2, '0')}-${String(thu.getUTCDate()).padStart(2, '0')}`;
+    }
+
     // =========================================================================
     // 3. STATE MANAGEMENT (localStorage)
     // =========================================================================
@@ -1109,7 +1285,14 @@
           image: '',
           combatPower: 0,
           lastSync: '',
-          apiSnapshot: null
+          apiSnapshot: null,
+          fragPriceMan: 600,
+          originFree: true,
+          dailyExpGain: 0,
+          sessionExpGain: 0,
+          lastSchedSync: '',
+          lastSchedSummary: '',
+          lastSchedRaw: null
         },
         resources: [
           { id: 'meso', name: '보유 메소', val: 10, unit: '억', color: 'text-amber-300' },
@@ -1149,7 +1332,7 @@
         boss: {
           mode: 'challengers',
           activeMainChar: '본캐 (썬콜)',
-          challengers: { weekly: {}, special: {}, daily: {}, dailyDays: 7 },
+          challengers: { weekly: {}, special: {}, daily: {}, dailyDays: 7, appliedWeekKey: '', appliedAmount: 0 },
           mainChars: {
             '본캐 (썬콜)': { weekly: {}, special: {}, daily: {}, dailyDays: 0 }
           }
@@ -1272,6 +1455,10 @@
         }
 
         const b = data.basic;
+        const isSameChar = (state.profile.name || '').trim() === b.name;
+        const prevLv = isSameChar ? state.profile.level : 0;
+        const prevExp = isSameChar ? state.profile.exp : 0;
+
         state.profile.name = b.name;
         state.profile.world = b.world;
         state.profile.job = b.className;
@@ -1283,18 +1470,42 @@
         state.profile.image = b.image || '';
         state.profile.combatPower = data.stats?.combatPower || 0;
         state.profile.lastSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+        // Calculate session EXP gain (since last sync of same character)
+        if (isSameChar && prevLv > 0) {
+          const sDiff = calcExpDiff(prevLv, prevExp, state.profile.level, state.profile.exp);
+          if (sDiff > 0) state.profile.sessionExpGain = sDiff;
+        } else {
+          state.profile.sessionExpGain = 0;
+        }
+
+        // Calculate today EXP gain (vs yesterday KST API snapshot)
+        if (data.yesterdayBasic && data.yesterdayBasic.level > 0) {
+          state.profile.dailyExpGain = calcExpDiff(
+            data.yesterdayBasic.level,
+            data.yesterdayBasic.exp,
+            state.profile.level,
+            state.profile.exp
+          );
+        } else {
+          state.profile.dailyExpGain = 0;
+        }
+
         state.profile.apiSnapshot = {
           stats: data.stats,
           symbols: data.symbols || [],
           hexaCores: data.hexaCores || [],
-          items: data.items || []
+          hexaStats: data.hexaStats || [],
+          items: data.items || [],
+          yesterdayBasic: data.yesterdayBasic || null
         };
 
-        // Update search input & save
         document.getElementById('topNickInput').value = b.name;
         saveState();
         renderAll();
-        showToast(`✅ [${b.world}] ${b.name} (Lv.${b.level} ${b.expPct}%) 최신 정보 동기화 완료!`);
+
+        const gainNote = state.profile.dailyExpGain > 0 ? ` · 오늘 +${formatKoreanNum(state.profile.dailyExpGain)}` : '';
+        showToast(`✅ [${b.world}] ${b.name} Lv.${b.level} (${state.profile.expPct}%)${gainNote} 동기화 완료!`);
       } catch (err) {
         showToast(err.message || '조회 중 오류가 발생했습니다.', 'err');
       } finally {
@@ -1309,11 +1520,186 @@
       searchNickname(nick);
     }
 
-    function savePersonalApiKey() {
+    function updateFragPriceMan(v) {
+      state.profile.fragPriceMan = Math.max(0, parseInt(v, 10) || 0);
+      saveState();
+      renderHero();
+    }
+
+    function toggleOriginFree(checked) {
+      state.profile.originFree = Boolean(checked);
+      saveState();
+      renderHero();
+    }
+
+    function saveGainToHuntLog(mode) {
+      const exp = mode === 'daily' ? (state.profile.dailyExpGain || 0) : (state.profile.sessionExpGain || 0);
+      if (exp <= 0) return showToast('기록할 증가 경험치가 아직 없습니다.', 'err');
+      const req = getReqExp(state.profile.level);
+      const expPct = (exp / req) * 100;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      state.huntingLogs.unshift({
+        date: todayStr,
+        map: mode === 'daily' ? 'API 오늘 누적 경험치' : 'API 직전 갱신 구간',
+        minutes: 60,
+        exp,
+        expPct,
+        meso: 0,
+        frag: 0
+      });
+      if (mode === 'session') state.profile.sessionExpGain = 0;
+      saveState();
+      renderHero();
+      renderHunting();
+      showToast(`🌲 ${formatKoreanNum(exp)} (${expPct.toFixed(2)}%) 사냥 기록장에 저장 완료!`);
+    }
+
+    // Flexible parser for Nexon /scheduler/character-state response
+    function extractSchedulerEntries(node, bucket = []) {
+      if (!node || typeof node !== 'object') return bucket;
+      if (Array.isArray(node)) {
+        for (const item of node) extractSchedulerEntries(item, bucket);
+        return bucket;
+      }
+      // Look for objects that carry a content/boss name + completion/clear state
+      const nameVal = node.content_name || node.boss_name || node.name || node.title || node.quest_name || node.category_name;
+      if (typeof nameVal === 'string' && nameVal.trim()) {
+        const diff = String(node.difficulty || node.boss_difficulty || node.mode || '');
+        const clearCount = Number(node.clear_count ?? node.complete_count ?? node.completed_count ?? 0);
+        const totalCount = Number(node.total_count ?? node.max_count ?? node.limit_count ?? 0);
+        const flagRaw = node.is_cleared ?? node.is_completed ?? node.completed ?? node.cleared ?? node.clear_flag ?? node.complete_flag ?? node.status;
+        const cleared = (
+          flagRaw === true || flagRaw === 'true' || flagRaw === '1' || flagRaw === 'Y' || flagRaw === 'COMPLETE' || flagRaw === 'COMPLETED' ||
+          (clearCount > 0 && (totalCount === 0 || clearCount >= totalCount))
+        );
+        bucket.push({ name: nameVal.trim(), diff: diff.trim(), cleared, clearCount, totalCount });
+      }
+      for (const v of Object.values(node)) {
+        if (v && typeof v === 'object') extractSchedulerEntries(v, bucket);
+      }
+      return bucket;
+    }
+
+    async function syncInGameScheduler() {
+      const nick = (state.profile.name || document.getElementById('topNickInput').value || '').trim();
+      if (!nick) return showToast('먼저 캐릭터 닉네임을 조회해 주세요.', 'err');
+
+      const personalKey = (localStorage.getItem(PERSONAL_KEY_STORAGE) || '').trim();
+      if (!personalKey) {
+        openModal('apiModal');
+        showToast('숙제·보스 자동 체크는 본인 계정의 개인 API 키가 필요합니다.', 'err');
+        return;
+      }
+
+      const heroBtn = document.getElementById('btnHeroSchedSync');
+      if (heroBtn) heroBtn.textContent = '⏳ 동기화중...';
+
+      try {
+        const res = await fetch(`/api/scheduler?name=${encodeURIComponent(nick)}`, {
+          headers: { 'x-user-nexon-key': personalKey }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (data.code === 'PERSONAL_KEY_REQUIRED') openModal('apiModal');
+          throw new Error(data.error || '스케줄러 조회에 실패했습니다.');
+        }
+
+        const entries = extractSchedulerEntries(data.raw, []);
+        const clearedList = entries.filter(e => e.cleared);
+        let matchedBosses = 0;
+        let matchedTasks = 0;
+
+        // 1. Auto-check matching weekly/special bosses in active bucket
+        const bucket = getActiveBossBucket();
+        const norm = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+        const diffMap = { 'easy': '이지', 'normal': '노멀', 'hard': '하드', 'chaos': '카오스', 'extreme': '익스트림' };
+        const normDiff = (d) => {
+          const low = norm(d);
+          for (const [en, ko] of Object.entries(diffMap)) {
+            if (low.includes(en) || low.includes(ko)) return ko;
+          }
+          return '';
+        };
+
+        for (const e of clearedList) {
+          const en = norm(e.name);
+          const ed = normDiff(e.diff || e.name);
+          // Weekly bosses
+          for (const wb of WEEKLY_BOSSES) {
+            const wn = norm(wb.name);
+            const aliasMatch = (
+              en.includes(wn) ||
+              (wb.id === 'gslime' && en.includes('가디언엔젤슬라임')) ||
+              (wb.id === 'bqueen' && en.includes('블러디퀸')) ||
+              (wb.id === 'vhilla' && en.includes('진힐라')) ||
+              (wb.id === 'adversary' && en.includes('대적자'))
+            );
+            if (aliasMatch) {
+              let diffIdx = wb.diffs.length - 1;
+              if (ed) {
+                const found = wb.diffs.findIndex(d => d.label === ed);
+                if (found >= 0) diffIdx = found;
+              }
+              if (!bucket.weekly[wb.id]) bucket.weekly[wb.id] = { checked: true, diffIdx, party: 1 };
+              else { bucket.weekly[wb.id].checked = true; if (ed) bucket.weekly[wb.id].diffIdx = diffIdx; }
+              matchedBosses++;
+            }
+          }
+          // Special bosses (BM, Hilde)
+          for (const sb of SPECIAL_BOSSES) {
+            if ((sb.id === 'bm' && en.includes('검은마법사')) || (sb.id === 'hilde' && en.includes('힐데'))) {
+              let diffIdx = 0;
+              if (ed) {
+                const found = sb.diffs.findIndex(d => d.label === ed);
+                if (found >= 0) diffIdx = found;
+              }
+              if (!bucket.special[sb.id]) bucket.special[sb.id] = { checked: true, diffIdx, party: sb.id === 'bm' ? 4 : 1 };
+              else { bucket.special[sb.id].checked = true; if (ed) bucket.special[sb.id].diffIdx = diffIdx; }
+              matchedBosses++;
+            }
+          }
+        }
+
+        // 2. Auto-check matching Daily/Weekly/Monthly checklist tasks
+        const allClearedText = clearedList.map(e => `${e.name} ${e.diff}`).join(' ');
+        const rules = [
+          { group: 'daily', match: '몬스터파크', check: () => /몬스터\s*파크/.test(allClearedText) && !/익스트림/.test(allClearedText) || clearedList.some(e => e.name.includes('몬스터파크') && !e.name.includes('익스트림')) },
+          { group: 'daily', match: '에르다의 부탁', check: () => /에르다의\s*부탁/.test(allClearedText) },
+          { group: 'daily', match: '일일 퀘스트', check: () => /(세르니움|아르크스|오디움|도원경|아르테리아|카르시온|어센틱|일일\s*퀘스트)/.test(allClearedText) },
+          { group: 'weekly', match: '에픽 던전', check: () => /(에픽\s*던전|하이마운틴|앵글러|악몽선경)/.test(allClearedText) },
+          { group: 'weekly', match: '익스트림 몬스터파크', check: () => /익스트림\s*몬스터\s*파크/.test(allClearedText) },
+          { group: 'weekly', match: '지하수로', check: () => /(지하\s*수로|플래그)/.test(allClearedText) },
+          { group: 'weekly', match: '힐데', check: () => /힐데/.test(allClearedText) },
+          { group: 'weekly', match: '주간 보스 12마리', check: () => matchedBosses >= 12 },
+          { group: 'monthly', match: '검은 마법사', check: () => /검은\s*마법사/.test(allClearedText) }
+        ];
+        for (const r of rules) {
+          if (r.check()) {
+            for (const t of (state.tasks[r.group] || [])) {
+              if (t.text.includes(r.match) && !t.done) { t.done = true; matchedTasks++; }
+            }
+          }
+        }
+
+        state.profile.lastSchedSync = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        state.profile.lastSchedSummary = `완료 항목 ${clearedList.length}건 감지 → 보스 ${matchedBosses}건 · 숙제 ${matchedTasks}건 자동 체크`;
+        state.profile.lastSchedRaw = data.raw;
+        saveState();
+        renderAll();
+        showToast(`📅 스케줄러 동기화 완료! (${state.profile.lastSchedSummary})`);
+      } catch (err) {
+        showToast(err.message || '스케줄러 동기화 실패', 'err');
+      } finally {
+        if (heroBtn) heroBtn.textContent = '📅 숙제·보스 동기화';
+      }
+    }
+
+    function savePersonalApiKey(andSync = false) {
       const val = document.getElementById('personalApiKeyInput').value.trim();
       localStorage.setItem(PERSONAL_KEY_STORAGE, val);
       closeModal('apiModal');
-      showToast(val ? '임시 개인 API 키가 저장되었습니다.' : '개인 키가 비워졌습니다 (서버 키 사용).');
+      showToast(val ? '개인 API 키가 브라우저에 저장되었습니다.' : '개인 키가 비워졌습니다.');
+      if (andSync && val) syncInGameScheduler();
     }
 
     function clearPersonalApiKey() {
@@ -1515,7 +1901,26 @@
         ? 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-orange-950/70 border-orange-600/70 text-orange-300'
         : 'px-2.5 py-1 rounded-lg text-xs font-bold border bg-gray-900 border-gray-700 text-gray-500';
 
-      // Render Live API Snapshot if available
+      // Render Daily / Session EXP Gain Strip
+      const gainStrip = document.getElementById('expGainStrip');
+      if (p.apiSnapshot) {
+        gainStrip.classList.remove('hidden');
+        const dGain = p.dailyExpGain || 0;
+        const dPct = ((dGain / req) * 100).toFixed(3);
+        document.getElementById('dailyGainVal').textContent = dGain > 0
+          ? `+${formatKoreanNum(dGain)} (+${dPct}%)`
+          : (p.apiSnapshot.yesterdayBasic ? '+0 (어제와 동일)' : '어제 기록 없음');
+
+        const sGain = p.sessionExpGain || 0;
+        const sPct = ((sGain / req) * 100).toFixed(3);
+        document.getElementById('sessionGainVal').textContent = sGain > 0
+          ? `+${formatKoreanNum(sGain)} (+${sPct}%)`
+          : '직전 조회와 동일';
+      } else {
+        gainStrip.classList.add('hidden');
+      }
+
+      // Render Live API Snapshot + 6th HEXA Investment Summary
       const drawer = document.getElementById('apiLiveDrawer');
       if (p.apiSnapshot) {
         drawer.classList.remove('hidden');
@@ -1527,17 +1932,68 @@
           ['드롭 / 메획', `${st.dropRate || 0}% / ${st.mesoRate || 0}%`, 'text-purple-300']
         ].map(([k, v, c]) => `<div class="bg-[#0B0F19] border border-gray-800 rounded-lg p-2"><div class="text-gray-500 text-[10px]">${k}</div><div class="font-bold ${c} mt-0.5">${v}</div></div>`).join('');
 
+        // 6th HEXA Calculation
+        const hexas = p.apiSnapshot.hexaCores || [];
+        const hStats = p.apiSnapshot.hexaStats || [];
+        const fragPriceMan = Number(p.fragPriceMan ?? 600);
+        const originFree = p.originFree !== false;
+        document.getElementById('fragPriceManInput').value = fragPriceMan;
+        document.getElementById('chkOriginFree').checked = originFree;
+
+        const inv = calcHexaInvestment(hexas, hStats, originFree);
+        const usedMeso = inv.totalFrag * fragPriceMan * 10000;
+        const remMeso = inv.remFrag * fragPriceMan * 10000;
+
+        document.getElementById('hexaSummaryGrid').innerHTML = [
+          ['사용 솔 에르다 (확정)', `${inv.totalErda.toLocaleString()}개`, `코어 ${inv.usedErda} + 스탯개방 ${inv.statUnlockErda}`, 'text-cyan-300'],
+          ['사용 솔 에르다 조각', `${inv.totalFrag.toLocaleString()}개`, `코어 ${inv.usedFrag.toLocaleString()} + 스탯개방 ${inv.statUnlockFrag.toLocaleString()}`, 'text-amber-300'],
+          ['투자 조각 환산 메소', fragPriceMan > 0 ? formatKoreanNum(usedMeso) : '시세 미입력', `조각 ${fragPriceMan.toLocaleString()}만 기준`, 'text-emerald-300'],
+          ['보유 코어 만렙까지 남음', `${inv.remFrag.toLocaleString()}조각`, `기운 ${inv.remErda}개 · 약 ${formatKoreanNum(remMeso)}`, 'text-purple-300']
+        ].map(([title, main, sub, cls]) => `
+          <div class="bg-gray-900/90 border border-gray-800 rounded-lg p-2">
+            <div class="text-[10px] text-gray-400">${title}</div>
+            <div class="font-mono font-bold ${cls} text-xs mt-0.5">${main}</div>
+            <div class="text-[10px] text-gray-500 truncate mt-0.5">${sub}</div>
+          </div>
+        `).join('');
+
+        // HEXA Stat I~IV chips
+        const statWrap = document.getElementById('apiHexaStatWrap');
+        if (hStats.length) {
+          statWrap.classList.remove('hidden');
+          document.getElementById('apiHexaStatList').innerHTML = hStats.map(s =>
+            `<span class="px-2 py-0.5 rounded bg-purple-950/60 border border-purple-700/60 text-[11px] text-purple-200"><b>스탯 ${s.slot}</b> · ${s.mainName} Lv.${s.mainLevel} / ${s.sub1Name} Lv.${s.sub1Level} / ${s.sub2Name} Lv.${s.sub2Level}</span>`
+          ).join('');
+        } else {
+          statWrap.classList.add('hidden');
+        }
+
+        document.getElementById('apiHexaList').innerHTML = inv.details.length
+          ? inv.details.map(h => `<span class="px-2 py-0.5 rounded bg-indigo-950/50 border border-indigo-800/50 text-[11px] text-indigo-200" title="사용 기운 ${h.usedErda} / 남은 조각 ${h.remFrag.toLocaleString()}">${h.name} <b class="text-amber-300">Lv.${h.level}</b> <span class="text-cyan-300/80 text-[10px]">(${h.usedFrag.toLocaleString()}조각)</span></span>`).join('')
+          : `<span class="text-[11px] text-gray-500">6차 코어 정보 없음</span>`;
+
         const syms = p.apiSnapshot.symbols || [];
         document.getElementById('apiSymbolsList').innerHTML = syms.length
           ? syms.map(s => `<span class="px-2 py-0.5 rounded bg-gray-900 border border-gray-800 text-[11px] text-gray-200">${s.name.replace(/아케인심볼 : |어센틱심볼 : /g, '')} <b class="text-cyan-300">Lv.${s.level}</b></span>`).join('')
           : `<span class="text-[11px] text-gray-500">심볼 정보 없음</span>`;
-
-        const hexas = p.apiSnapshot.hexaCores || [];
-        document.getElementById('apiHexaList').innerHTML = hexas.length
-          ? hexas.map(h => `<span class="px-2 py-0.5 rounded bg-indigo-950/50 border border-indigo-800/50 text-[11px] text-indigo-200">${h.name} <b class="text-amber-300">Lv.${h.level}</b></span>`).join('')
-          : `<span class="text-[11px] text-gray-500">6차 코어 정보 없음</span>`;
       } else {
         drawer.classList.add('hidden');
+      }
+
+      // Update Scheduler sync status banner
+      const schedLabel = document.getElementById('schedLastSyncLabel');
+      const schedRawBtn = document.getElementById('btnViewSchedRaw');
+      if (schedLabel) {
+        if (p.lastSchedSync) {
+          schedLabel.textContent = `최근 동기화 ${p.lastSchedSync} · ${p.lastSchedSummary || ''}`;
+          if (schedRawBtn) schedRawBtn.classList.remove('hidden');
+          const sumEl = document.getElementById('schedParsedSummary');
+          const preEl = document.getElementById('schedRawPre');
+          if (sumEl) sumEl.textContent = `[${p.lastSchedSync}] ${p.lastSchedSummary || ''}`;
+          if (preEl && p.lastSchedRaw) preEl.textContent = JSON.stringify(p.lastSchedRaw, null, 2);
+        } else {
+          if (schedRawBtn) schedRawBtn.classList.add('hidden');
+        }
       }
 
       // Render Resources Grid
@@ -2017,6 +2473,25 @@
       document.getElementById('bossGrandTotal').textContent = `${formatKoreanNum(grandTotal)} 메소`;
       document.getElementById('bossGrandEok').textContent = `약 ${(grandTotal / 1e8).toFixed(2)}억 메소`;
       window._lastBossGrandTotal = grandTotal;
+
+      // Smart Weekly Duplicate-Prevention Button Label
+      const wkKey = getCurrentKstWeekKey();
+      const alreadyApplied = (bucket.appliedWeekKey === wkKey) ? (bucket.appliedAmount || 0) : 0;
+      const delta = Math.max(0, grandTotal - alreadyApplied);
+      const btnApply = document.getElementById('btnApplyBossMeso');
+      const statusApply = document.getElementById('bossAppliedStatus');
+      if (btnApply && statusApply) {
+        if (alreadyApplied > 0 && delta === 0) {
+          btnApply.textContent = `✅ 이번 주 반영 완료 (${(alreadyApplied / 1e8).toFixed(2)}억)`;
+          statusApply.textContent = `누적 ${(alreadyApplied / 1e8).toFixed(2)}억 반영됨`;
+        } else if (alreadyApplied > 0 && delta > 0) {
+          btnApply.textContent = `💰 추가분 +${(delta / 1e8).toFixed(2)}억 반영하기`;
+          statusApply.textContent = `기존 ${(alreadyApplied / 1e8).toFixed(2)}억 반영됨`;
+        } else {
+          btnApply.textContent = `💰 보유 메소에 +${(grandTotal / 1e8).toFixed(2)}억 더하기`;
+          statusApply.textContent = `이번 주(${wkKey}~) 미반영`;
+        }
+      }
     }
 
     function toggleBossItem(kind, id) {
@@ -2089,13 +2564,32 @@
     function addBossMesoToResources() {
       const total = window._lastBossGrandTotal || 0;
       if (total <= 0) return showToast('먼저 격파한 보스를 체크해 주세요.', 'err');
+      const bucket = getActiveBossBucket();
+      const wkKey = getCurrentKstWeekKey();
+      const alreadyApplied = (bucket.appliedWeekKey === wkKey) ? (bucket.appliedAmount || 0) : 0;
+      const delta = total - alreadyApplied;
+      if (delta <= 0) {
+        return showToast('이미 이번 주 체크된 보스 수익이 모두 반영되었습니다. (새 보스를 추가 체크하거나 [반영 초기화]를 누르세요)');
+      }
       const mesoRes = state.resources.find(r => r.id === 'meso');
       if (mesoRes) {
-        mesoRes.val = Number((Number(mesoRes.val || 0) + total / 1e8).toFixed(2));
+        mesoRes.val = Number((Number(mesoRes.val || 0) + delta / 1e8).toFixed(2));
+        bucket.appliedWeekKey = wkKey;
+        bucket.appliedAmount = total;
         saveState();
         renderHero();
-        showToast(`💰 보유 메소에 +${(total / 1e8).toFixed(2)}억 반영 완료!`);
+        renderBosses();
+        showToast(`💰 보유 메소에 +${(delta / 1e8).toFixed(2)}억 반영 완료!`);
       }
+    }
+
+    function resetWeeklyBossApplied() {
+      const bucket = getActiveBossBucket();
+      bucket.appliedWeekKey = '';
+      bucket.appliedAmount = 0;
+      saveState();
+      renderBosses();
+      showToast('이번 주 보스 메소 반영 기록을 초기화했습니다.');
     }
 
     // =========================================================================
