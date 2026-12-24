@@ -2970,11 +2970,43 @@
     }
 
     // Boot
+    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       if (window.location.hash === '#challenger') state.track = 'challenger';
       else if (window.location.hash === '#gm') state.track = 'gm';
       renderAll();
       checkServerApiHealth();
+
+      // ?mode=view 일 때 읽기 전용 모드 적용
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'view') {
+        document.body.classList.add('read-only-mode');
+        const style = document.createElement('style');
+        style.textContent = `
+          body.read-only-mode button[onclick*="openModal('updateModal')"],
+          body.read-only-mode button[onclick*="openModal('apiModal')"],
+          body.read-only-mode button[onclick*="resetTasks"],
+          body.read-only-mode button[onclick*="deleteTask"],
+          body.read-only-mode button[onclick*="addCustomResource"],
+          body.read-only-mode button[onclick*="removeResource"],
+          body.read-only-mode button[onclick*="bumpExpPct"],
+          body.read-only-mode button[onclick*="levelUpManual"],
+          body.read-only-mode button[onclick*="resetBossChecks"],
+          body.read-only-mode button[onclick*="clearHuntingLogs"],
+          body.read-only-mode form[onsubmit*="addTask"],
+          body.read-only-mode label:has(input[type="file"]) {
+            display: none !important;
+          }
+          body.read-only-mode input:not(#topNickInput),
+          body.read-only-mode textarea,
+          body.read-only-mode select {
+            pointer-events: none !important;
+            opacity: 0.85;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+    });
     });
   </script>
 </body>
